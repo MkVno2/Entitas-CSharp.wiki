@@ -1,17 +1,16 @@
-# Overview
+# 属性概述
+代码生成器支持一下用于类，接口和结构的属性：
+- **[Context]**: 你可以使用这个属性让它仅在特定的上下文中可以被获取; e.g., `[MyContextName]`, `[Enemies]`, `[UI]`, etc. 提高内存占用率。不仅如此，他还可以创建组件。
+- **[Unique]**: 代码生成器将会提供一个额外的方法，来确保最大仅有一个实体在这个组件上存在。
+- **[FlagPrefix]**: 这个属性可以给你的组件标记一个自定义的前缀。
+- **[PrimaryEntityIndex]**: 可以将实体固定为一个唯一的组件值。
+- **[EntityIndex]**: 可用于通过组件值寻找相对应的组件。
+- **[CustomComponentName]**: 生成多个名字不同的组件继承自同一个类或者同一个接口。
+- **[DontGenerate]**: 代码生成器将会跳过这个属性的组件。
+- **[Event]**: 代码生成器将会为反应式的UI 生成相应的组件，系统。接口。
+- **[Cleanup]**: 代码生成器将会生成一处组件或者删除组件。
 
-The code generator currently supports the following attributes to be used with classes, interfaces and structs :
-- **[Context]**: You can use this attribute to make a component be available only in the specified context(s); e.g., `[MyContextName]`, `[Enemies]`, `[UI]`, etc. Improves memory footprint. It can also create components.
-- **[Unique]**: The code generator will provide additional methods to ensure that up to a maximum of one entity with this component exists.
-- **[FlagPrefix]**: Can be used to support custom prefixes for flag components only.
-- **[PrimaryEntityIndex]**: Can be used to limit entities to a unique component value.
-- **[EntityIndex]**: Can be used to search for entities with a component value.
-- **[CustomComponentName]**: Generates multiple components with different names for one class or interface.
-- **[DontGenerate]**: The code generator will not process components with this attribute.
-- **[Event]**: The code generator will generate components, systems and interface to support reactive UI.
-- **[Cleanup]**: The code generator will generate systems to remove components or destroy entities.
-
-## Context
+## 上下文属性
 
 This attribute can be used for the following purposes:
 - Add a component to the default Context.
