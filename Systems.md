@@ -1,11 +1,13 @@
-# Systems
-There are 4 different types of Systems:
-- **IInitializeSystem:** Executes once (`system.Initialize()`)
-- **IExecuteSystem:** Executes every frame (`system.Execute()`)
-- **ICleanupSystem:** Executes every frame after the other systems are finished (`system.Cleanup()`)
-- **ReactiveSystem<Entity>:** Executes when the observed group changed (`system.Execute(Entity[])`)
+# 系统(Systems)
 
-I recommend you create systems for each single task or behaviour in your application and execute them in a defined order. This helps to keep your app deterministic.
+有4种不同类型的系统：
+
+IInitializeSystem：仅在开始执行一次（system.Initialize()）
+IExecuteSystem：每一帧都执行一次（system.Execute()）
+ReactiveSystem：仅当检测到组发生改变（替换，删除）后执行一次（system.Execute(Entity[])）
+ICleanupSystem：每一帧仅在完成了其他系统以后执行一次（system.Cleanup（））
+
+我们建议你为单个的任务或者行为创建系统，并按定义的顺序执行他们。这有助你确保您的应用具有确定性。
 
 ```csharp
 var systems = new Systems()
@@ -14,10 +16,44 @@ var systems = new Systems()
     .Add(new SomeExecuteSystem(contexts));
 ```
 
-Note that there is no semicolon after creating Systems, each system is added in a [fluent interface-style](https://en.wikipedia.org/wiki/Fluent_interface). Get inspired by Match-One [GameController.cs](https://github.com/sschmid/Match-One/blob/master/Assets/Scripts/Controllers/GameController.cs)
 
-# InitializeSystem
-Initialize systems run once at the start of your program. They implement the interface `IInitializeSystem`, which defines the method `Initialize()`. This is where you set up your initial game state, in a similar way to Unity's `Start()` method. 
+请注意，在创建系统的时候并没有编号，所有的系统都将以[fluent interface-style](https://en.wikipedia.org/wiki/Fluent_interface). 规则加载。
+
+这里我们提供了一个启动脚本应该具有的相关代码：
+
+```csharp
+使用 Entitas ;
+使用 UnityEngine ;
+
+公共 类 GameController：MonoBehaviour {
+
+    公共 服务 服务 =  服务。单 ;
+
+    系统 _ 系统 ;
+
+    void  Awake（）{
+        var  contexts  =  上下文。sharedInstance ;
+        服务。初始化（上下文，这个）;
+        _systems  =  new  GameSystems（contexts）;
+    }
+
+    void  Start（）{
+        _systems。Initialize（）;
+    }
+
+    void  Update（）{
+        _systems。执行（）;
+        _systems。清理（）;
+    }
+
+    void  OnDestroy（）{
+        _systems。TearDown（）;
+    }
+}
+```
+# 初始化系统(InitializeSystem)
+初始化系统在程序的开始时运行一次。它们实现了`IInitializeSystem`接口的定义方法`Initialize()`。这是你设置游戏初始化状态的地方，与Unity的`Start()`方法类似。
+ 
 
 ```csharp
 using Entitas;
@@ -31,8 +67,8 @@ public class MyInitSystem : IInitializeSystem {
 }
 ```
 
-# ExecuteSystem
-Execute systems run once per frame. They implement the interface `IExecuteSystem`, which defines the method `Execute()`. This is where you put code that needs to run every frame, similar to Unity's `Update()` method. 
+# 执行系统(ExecuteSystem)
+执行系统会在每一帧之后被调用，它们实现了`IExecuteSystem`接口的定义方法`Execute()`，这是一个你放置每一帧你需要执行的方法的地方。类似于Unity的`Update()`方法。
 
 ```csharp
 using Entitas;
