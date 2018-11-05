@@ -46,13 +46,13 @@ GameMatcher
 
 # Systems
 
-Entitas与untiy的原生框架不同，他并没有传统的生命周期，不过我们为此准备了四个不同的系统：
-执行顺序如下：
+Entitas与untiy的原生框架不同，它没有传统的生命周期，不过我们可以选择其上面的四个不同的系统：
+
+
 - **IInitializeSystem:** 仅在开始执行一次 (`system.Initialize()`)
 - **IExecuteSystem:** 每一帧都执行一次 (`system.Execute()`)
-- **ReactiveSystem:** 仅当检测到组发生改变（替换，删除）后执行一次 (`system.Execute(Entity[])`)
 - **ICleanupSystem:** 每一帧仅在完成了其他系统以后执行一次 (system.Cleanup())
-
+- **ReactiveSystem:** 仅当检测到组发生改变（替换，删除）后执行一次 (`system.Execute(Entity[])`)
 
 ```csharp
 public class MoveSystem : IExecuteSystem {
