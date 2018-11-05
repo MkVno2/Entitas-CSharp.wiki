@@ -2,10 +2,13 @@
 
 有4种不同类型的系统：
 
-IInitializeSystem：仅在开始执行一次（system.Initialize()）
-IExecuteSystem：每一帧都执行一次（system.Execute()）
-ReactiveSystem：仅当检测到组发生改变（替换，删除）后执行一次（system.Execute(Entity[])）
-ICleanupSystem：每一帧仅在完成了其他系统以后执行一次（system.Cleanup（））
+IInitializeSystem：仅在开始执行一次 system.Initialize().
+
+IExecuteSystem：每一帧都执行一次 system.Execute().
+
+ReactiveSystem：仅当检测到组发生改变（替换，删除）后执行一次 system.Execute(Entity[]).
+
+ICleanupSystem：每一帧仅在完成了其他系统以后执行一次 system.Cleanup（）.
 
 我们建议你为单个的任务或者行为创建系统，并按定义的顺序执行他们。这有助你确保您的应用具有确定性。
 
