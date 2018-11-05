@@ -1,7 +1,6 @@
 # Group
 
-Groups are always up-to-date and contain all entities matching the specified matcher. There is a specific Matcher Type for each context - if you're looking for entities in your Game context (i.e. GameEntities) you'll need to use a GameMatcher.
-
+组始终都是在动态更新的，且包含了所有与指定匹配器匹配的实体，每一个上下文都有一个特定的匹配器类型，如果你希望寻找游戏上下文当中的实体，你需要使用匹配器（GameMatcher）;
 ```csharp
 var context = contexts.game;
 
