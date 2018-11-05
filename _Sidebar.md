@@ -1,7 +1,6 @@
 ### Main
 
-- [[Home|Home]]
-- [[Introduction|Introduction to Entitas]]
+- [[家|Home]]
 - [[Showcase|Made-With-Entitas]]
 - [[Installation|Unity-Installation-Guide]]
 - [[Tutorials|Tutorials]]
@@ -13,11 +12,11 @@
 - [[Roadmap|https://waffle.io/sschmid/Entitas-CSharp]]
 
 ### Manual
-
-- [[The Basics|The-Basics]]
-- [[Systems|Systems]]
-- [[Attributes|Attributes]]
-- [[Code Generator|Code-Generator]]
+- [[相关名词介绍|Introduction to Entitas]]
+- [[基础|The-Basics]]
+- [[系统|Systems]]
+- [[属性词|Attributes]]
+- [[代码生成器|Code-Generator]]
 
 ### Other
 - [[Wiki Help Needed|Help-Wanted]]
