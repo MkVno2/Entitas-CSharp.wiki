@@ -1,29 +1,28 @@
 # Overview
-Entitas is fast, light and gets rid of unnecessary complexity. There are less than a handful classes you have to know to rocket start your game or application:
-
-* [Entity](#Entity)
-* [Context](#Context)
-* [Group](#Group)
-* [Collector](#Collector)
+Entitas快速，轻便，摆脱了不必要的复杂性. 在你火速开始你的游戏或者程序之前，你必须要知道少数几个名词以及他们的含义
+* [实体（Entity)](#实体（Entity))
+* [上下文(Context)](#上下文(Context))
+* [组(Group)](#组(Group))
+* [收集器(Collector)](#收集器(Collector))
 
 ```
 +------------------+
-|     Context      |
+|      上下文       |
 |------------------|
 |    e       e     |      +-----------+
-|        e     e---|----> |  Entity   |
+|        e     e---|----> |    实体e   |
 |  e        e      |      |-----------|
-|     e  e       e |      | Component |
+|     e  e       e |      |    组件A   |
 | e            e   |      |           |      +-----------+
-|    e     e       |      | Component-|----> | Component |
+|    e     e       |      |    组件B  -|---->|    组件    |
 |  e    e     e    |      |           |      |-----------|
-|    e      e    e |      | Component |      |   Data    |
+|    e      e    e |      |    组件C   |     |    数据    |
 +------------------+      +-----------+      +-----------+
   |
   |
-  |     +-------------+  Groups:
-  |     |      e      |  Subsets of entities in the context
-  |     |   e     e   |  for blazing fast querying
+  |     +-------------+  组:
+  |     |      e      |  上下文中关于实体的子集
+  |     |   e     e   |  为了快速被查询
   +---> |        +------------+
         |     e  |    |       |
         |  e     | e  |  e    |
@@ -33,10 +32,13 @@ Entitas is fast, light and gets rid of unnecessary complexity. There are less th
                  +------------+
 ```
 
-## <a name="Entity"></a>Entity
-An entity is a container holding data to represent certain objects in your application. You can add, replace or remove data from entities in form of `IComponent`. Entities have corresponding events to let you know if components were added, replaced or removed.
+## <a name="Entity"></a>实体（Entity)
+一个实体是一个容器，在你的应用中，它负责保存代表某些对象的数据。你可以以实际形式添加，替换或删除IComponent中实体中的数据。同时Entitias 具有相应的事件，以通知您是否添加，替换或删除了组件。
 
-Here's how you can interact with an entity. To enjoy a more natural and more readable API, simply use the code generator that comes with Entitas. In this example you can see some generated methods for `PositionComponent`, `HealthComponent`, `MovableComponent`.
+
+下面介绍一些您与实体互动的方式。尝试享受更自然，更易读的API，只需使用Entitas附带的代码生成器即可。
+
+在这个例子中，你可以看到一些生成的方法比如 `PositionComponent`, `HealthComponent`, `MovableComponent`.
 
 ```csharp
 entity.AddPosition(3, 7);
@@ -53,8 +55,8 @@ var hasPos = entity.hasPosition;
 var movable = entity.isMovable;
 ```
 
-## <a name="Context">Context
-The Context is the factory where you create and destroy entities. Use it to filter entities of interest.
+## <a name="Context">上下文(Context)
+上下文是一个负责创造或者销毁实体的工厂，他是实体的父级。使用它来过滤你所感兴趣的实体。
 
 ```csharp
 // Contexts.game is kindly generated for you by the code generator
@@ -70,16 +72,18 @@ foreach (var e in entities) {
 }
 ```
 
-## <a name="Group">Group
-Groups enable super quick filtering on entities in the context. They are continuously updated when entities change and can return groups of entities instantly. Imagine you have thousands of entities and you only want those who have a `PositionComponent` - just ask the context for this group, it already has the result waiting for you in no time.
+## <a name="Group">组(Group)
+组可以对上下文当中的实体进行超级快速（super quick）的过滤。它们会一直的更新当实体发生变化，并且可以返瞬间返回你所需要的组。想想一下，你有成千上万个实体，但是你只想要那些拥有`PositionComponent`的组，只需要向上下文询问这个组，答案就已经在等着你了。
 
 ```csharp
 gameContext.GetGroup(GameMatcher.Position).GetEntities();
 ```
 
-Both the group and fetched entities are cached, so even calling this method multiple times is super fast. Always prefer using groups when possible. `gameContext.GetEntities(GameMatcher.Movable)` internally uses groups, too.
+组与获取实体都被缓存在内存当中，所以关于调用他们方法将会非常的快，尝试尽可能多的使用这个小技巧。
 
-Groups have events for `OnEntityAdded`, `OnEntityRemoved` and `OnEntityUpdated` to directly react to changes in the group.
+ 同样`gameContext.GetEntities(GameMatcher.Movable)` 也是使用组的结构。
+
+组具有事件 `OnEntityAdded`, `OnEntityRemoved` and `OnEntityUpdated` 可以直接对组的更改做出反应。
 
 ```csharp
 gameContext.GetGroup(GameMatcher.Position).OnEntityAdded += (group, entity, index, component) => {
@@ -87,17 +91,18 @@ gameContext.GetGroup(GameMatcher.Position).OnEntityAdded += (group, entity, inde
 };
 ```
 
-If you want to aggregate and process changes, consider using a Collector.
+如果你希望收集并处理需要改变的部分，尝试使用收集器是一个不错的主意。
 
-## <a name="Collector">Collector
-The Collector provides an easy way to react to changes in a group over time. Let's say you want to collect and process all the entities where a `PositionComponent` was added or replaced.
+## <a name="Collector">收集器(Collector)
+收集器提供了一种简单的方法来响应组中的更改。
+在下面我将演示如何去使用收集器，假设您想要收集和处理那些添加或替换PositionComponent的所有实体。
 
 ```csharp
 var group = gameContext.GetGroup(GameMatcher.Position);
 var collector = group.CreateCollector(GroupEvent.Added);
 ```
 
-Later
+然后
 ```csharp
 foreach (var e in collector.collectedEntities) {
     // do something with all the entities
@@ -106,7 +111,7 @@ foreach (var e in collector.collectedEntities) {
 collector.ClearCollectedEntities();
 ```
 
-To stop observing, simply deactivate the collector.
+需要停止监视，只需要停用收集器即可。
 
 ```csharp
 collector.Deactivate();
