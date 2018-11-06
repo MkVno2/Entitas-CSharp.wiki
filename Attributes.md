@@ -104,11 +104,11 @@ context.RemoveUser();
 ## [FlagPrefix]前缀属性
 _这个属性可以给你的组件标记一个自定义的前缀。_
 
-Works only with components that act as flags. Flag components are empty classes, therefore have no fields and act as a form of boolean flag for entities. If this attribute is used in a component with public fields it will silently fail and no custom prefix will be generated.
+仅适用于充当标志的组件。标志组件是空类，因此是没有字段与行为填充布尔值的实体。如果在具有公共字段的组件当中使用此属性，他将会以**静默的方式失败**，且不会生成自定义前缀。
 
-### Example
+### 例
 
-Create a flag component:
+创建一个附带标签的组件:
 ```CSharp
 using Entitas;
 using Entitas.CodeGeneration;
@@ -117,19 +117,20 @@ using Entitas.CodeGeneration;
 public class DestroyComponent : IComponent {
 }
 ```
-What the code generator would normally provide without the attribute:
+代码生成器通常在没有这个属性时，会生成这种形式
 ```CSharp
 entity.isDestroy = true;
 ```
-With the `[FlagPrefix]` attribute:
+如果添加了 `[FlagPrefix]` 属性:
 ```CSharp
 entity.flagDestroy = true;
 ```
-## PrimaryEntityIndex
+## [PrimaryEntityIndex]原实体数属性
+_可以将实体固定为一个唯一的组件值。_
 
-Using this attribute on a component value will prevent duplicates of that value being used when adding that component to an entity.  In addition, an accessor function will be added to the appropriate context to allow you to quickly find an entity with a value you are looking for.
+在组件值上使用这个属性将会使得实体不会重复加载这个组件值，这将会使其他带有该组件值的组件不会同时被加载到一个实体当中。此外，一个访问的功能也会被添加到上下文当中，这将允许你使用组件值快速查找这个实体。
 
-### Example
+### 例
 
 ```CSharp
 using Entitas;
@@ -145,9 +146,10 @@ public class NameComponent : IComponent {
 // Can use Game.GetEntityWithName("Foo");
 ```
 
-## EntityIndex
+## [EntityIndex]实体数属性
 
-Using this attribute on a component value will allow you to search the context for all entities with the component attached and specific values.
+在组件值上使用此属性将允许您搜索具有附加组件和特定值的所有实体的上下文。
+与上面不同，生成器并不会去关心这个属性的组件添加了多少。
 
 ### Example
 
@@ -160,13 +162,15 @@ public class FactionComponent : IComponent {
 // Can now use Game.GetEntitiesWithFaction("Player");
 ```
 
-## CustomComponentName
+## [CustomComponentName]自定义组件名属性
+_生成多个名字不同的组件继承自同一个类或者同一个接口。_
 
-With this attribute you can generate multiple components that differ only in name and share the same public fields. All from a single definition. This can be used to to enforce uniformity across multiple components and avoid the tedious task of writing all the components individually.
+使用这个属性，你可以生成多个仅在名字上不同的组件共用同一个公共字段。所有组件都为同一个定义。这可以适用于强制跨多个组件使其一致,避免单独编写所有组件的繁琐任务。
 
-### Example
+### 例
 
-The following will automatically generate PositionComponent, VelocityComponent and add them to the default context for you:
+下面这个例子将自动生成PositionComponent，VelocityComponent并将它们添加到默认上下文中：
+
 ```CSharp
 [Context, CustomComponentName("Position", "Velocity")]
 public struct IntVector2 {
@@ -175,9 +179,10 @@ public struct IntVector2 {
 }
 ```
 
-## DontGenerate
+## [DontGenerate]拒绝转换属性
+_代码生成器将会跳过这个属性的组件。_
 
-This attribute is self-explanatory, any component with this attribute will be skipped by the code generator.
+此属性不言自明，代码生成器将跳过任何具有此属性的组件。（作者的不屑）
 
 ### Example
 ```CSharp
@@ -189,13 +194,13 @@ public class FutureFeatureComponent : IComponent {
 }
 ```
 
-## Event (aka Reactive-UI)
-
+## [Event] (又名Reactive-UI)事件属性
 `[Event({EventTarget}, {EventType}, {priority})]`
+_代码生成器将会为反应式的UI 生成相应的组件，系统。接口。_
 
-Will generate additional listener interfaces and components that react to component change. Eliminate the need to write `RenderXSystem`s.
+将生成对组件更改做出反应的其他侦听器接口和组件。消除了编写RenderXSystems 的需要。
 
-### Example
+### 例
 ```csharp
 [Game, Event(EventTarget.Self)]
 public class PositionComponent : IComponent
@@ -231,28 +236,31 @@ public class GameController : MonoBehaviour
   }
 }
 ```
-In the example above, when a `GameEntity`'s position is changed, the generated `GameEventSystems` will call `OnPosition(entity, x, y);` for all subscribed listeners.
+在上面的示例中，当GameEntity更改位置时，生成的GameEventSystems将对所有联系的监听者调用OnPosition(entity, x, y);
 
-### Parameters
+### 相关参数
 
-Using the `PositionComponent` example for ease of understanding:
+我们用 `PositionComponent` 这个例子来方便我们理解e:
 
 **`EventTarget`**
- - `.Self`: View's `OnPosition` will be called only when the listened `GameEntity`'s position is changed.
- - `.Any`: View's `OnPosition` will be call when *any* `GameEntity`'s position is changed.
+ - `.Self`: View's `OnPosition` 将会被调用，仅当 `GameEntity`的位置发生改变。
+ - `.Any`: View's `OnPosition` 将会被调用，当 *任何* `GameEntity`的位置发生改变。
 
-First parameter of `OnPosition` is the entity whose Position has changed.
+第一个参数OnPosition是Position已更改的实体。
 
 **`EventType`**
- - `.Added` (default): Will generate `IPositionListener`.
- - `.Removed`: Will generate `IPositionRemovedListener`.
+ - `.Added` (default): 将生成 `IPositionListener`.
+ - `.Removed`: 将生成 `IPositionRemovedListener`.
 
 **`priority`**
 
-Decide generated systems' execution order.
+确定生成的系统的执行顺序。
 
-## Cleanup (Asset Store only)
 
+## [Cleanup] (Asset Store only)清理属性
+_代码生成器将会生成一处组件或者删除组件。_
+
+这个属性只能在插件商店的版本当中出现，由于VNO2巨穷无比，实在掏不起90美刀一窥究竟（怨念），所以这部分留给读者自行理解。
 There are currently two options:
 - CleanupMode.DestroyEntity
 - CleanupMode.RemoveComponent
