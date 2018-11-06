@@ -1,28 +1,29 @@
-# Entitas Code Generator
-The Code Generator generates classes and methods for you, so you can focus on getting the job done. It radically reduces the amount of code you have to write and improves readability by a huge magnitude. It makes your code less error-prone while ensuring best performance. I strongly recommend using it!
+# Entitas 代码生成器
+代码生成器为您生成类和方法，因此您可以专注于完成工作。它从根本上减少了您必须编写的代码量，并大大提高了可读性。它使您的代码不易出错，同时确保最佳性能。我强烈推荐使用它！
 
-The Code Generator is flexible and can be customized to fit your needs. See the [[installation guide|Home]] to learn how to use the code generator in a pure C# or Unity project.
+代码生成器非常灵活，可以根据您的需求进行定制。请参阅安装指南以了解如何在纯C＃或Unity项目中使用代码生成器。
 
 
-## Customizing and extending the Code Generator
-You can easily implement your own generators by implementing one of the available `ICodeGeneratorInterfaces`:
+## 自定义生成和代码生成器扩展
+您可以通过实现以下方法之一轻松实现自己的生成器 `ICodeGeneratorInterfaces`:
 
 - **ICodeGeneratorDataProvider:** Returns `CodeGeneratorData[]` to provide information for CodeGenerators
 - **ICodeGenerator:** Takes `CodeGeneratorData` and returns `CodeGenFile[]` that contain all generated file contents
 - **ICodeGenFilePostProcessor:** Takes `CodeGenFile[]` to add modifications to any generated files
 
-But for most projects the provided generators will cover all needs.
+但对于大多数项目，提供的发电机将满足所有需求。
 
 
-## Available Generators
-Entitas already comes with all Generators that are vital for clean and simple coding using Entitas framework. You can configure them and toggle them on/off using the Entitas>Preferences Editor Window within Unity or manually editing the `Entitas.properties` file in your root directory.
+## 可用的代码生成器
+Entitas已经附带了所有生成器，这些生成器对于使用Entitas框架进行简洁编码至关重要。您可以使用Unity中的Entitas> Preferences Editor窗口配置它们并打开/关闭它们，也可以手动编辑Entitas.properties根目录中的文件。
 
 ### ComponentEntityCreator
-This Generator provides you with a simple interface for accessing and manipulating components on Entities. The outcome depends on whether your Component is a:
-- flag Component without any fields (e.g. MovableComponent)
-- standard Component with public fields (e.g. PositionComponent)
+这个生成器为您提供了一个用于访问和操作实体上的组件的简单界面。结果取决于您的组件是否为：
+- 携带标签的组件 (e.g. MovableComponent)
+- 带有公共字段的标准组件 (with public fields (e.g. PositionComponent)
+下面举例说明一下这两种情况：
 
-#### Flag Component (e.g. MovableComponent)
+#### 标签属性组件 (e.g. MovableComponent)
 
 ```csharp
 [Game]
@@ -43,7 +44,7 @@ e.isMovable = false;
 e.flagDestroy = true;
 ```
 
-#### Standard Component (e.g. PositionComponent)
+#### 标准组件 (e.g. PositionComponent)
 
 ```csharp
 [Game]
@@ -67,11 +68,13 @@ e.RemovePosition();
 ```
 
 ### ComponentContextCreator
-This Generator helps you to manage Components, that are meant to exist once per Context. Think of a Singleton-Component that only exists within a Context instead of statically. You can mark Single-Instance Components by using the `[Unique]`-Attribute. The output depends on, where your Component is a:
-- Unique flag Component without public fields (e.g. AnimatingComponent)
-- Unique standard Component with public fields (e.g. UserComponent)
+此Generator可帮助您管理每个上下文存在一次的组件。想想Singleton-Component只存在于Context中而不是静态。您可以使用[Unique]-Attribute 标记单实例组件。输出取决于您的Component是：
 
-#### Single flag component (e.g. AnimatingComponent)
+- 不带公共字段的唯一标志组件 (e.g. AnimatingComponent)
+- U具有公共字段的唯一标准组件 (e.g. UserComponent)
+下面举例说明一下这两种情况：
+
+#### 单标志组件 (e.g. AnimatingComponent)
 
 ```csharp
 [Game, Unique]
@@ -90,7 +93,7 @@ context.isAnimating = true;
 context.isAnimating = false;
 ```
 
-#### Single standard component (e.g. UserComponent)
+#### 单一标准组件 (e.g. UserComponent)
 
 ```csharp
 [Game, Unique]
@@ -100,7 +103,7 @@ public class UserComponent : IComponent {
 }
 ```
 
-You get
+你将得到
 
 ```csharp
 // extensions from `ComponentEntityCreator` are also available
@@ -137,32 +140,30 @@ context.RemoveUser();
 ### MatcherGenerator
 [TODO]
 
-## Adding your own Generator
-  1. Create a new class that implements e.g. `ICodeGenerator` and save it in an **Editor** folder
-  2. Your **Assembly-CSharp-Editor.dll** can now be considered a plugin, because it contains your new generator
-  3. Add `Assembly-CSharp-Editor` to `Jenny.Plugins` field in **Preferences.properties** file
-  4. Add **Assembly-CSharp-Editor.dll** folder path to `Jenny.SearchPaths`. This is usually `Library/ScriptAssemblies`
-  5. Entitas preferences window will contain name of your custom code generator in one of the generator dropdowns. Enable it and generate.
+## 如何添加自己的生成器
+  1. 创建一个新的类，比如 `ICodeGenerator` 并保存到 **Editor** 文件夹。
+  2. 您的 **Assembly-CSharp-Editor.dll** 现在可以被视为插件，因为它包含了您新的生成器。
+  3. 添加`Assembly-CSharp-Editor`到`Jenny.Plugins`文件中的 **Preferences.properties**字段。 
+  4. 添加**Assembly-CSharp-Editor.dll**的文件夹路径到`Jenny.SearchPaths`.这通常是`Library/ScriptAssemblies`
+  5. Entitas 首选项窗口将在其中一个生成器下拉列表中包含自定义代码生成器的名称。启用它并生成。
 
-## Fixing compilation errors
-The Code Generator is based on runtime reflection. The project has to compile before you can generate.
-This is not an issue when you creating new components, however when it comes to changing or deleting components, your code might stop compiling. Here is a list of recipes how you can avoid bigger hassle while changing and deleting components.
+## 一些Debugging相关经验
+代码生成器基于运行时的反馈。项目必须先编译才能生成。创建新组件时这不是问题，但是当涉及更改或删除组件时，您的代码可能会停止编译。这是一个相关经验的介绍，以便您在更改和删除组件时避免更大的麻烦。
 
-#### Renaming component fields
-Use rename refactoring of your IDE and generate. Things should not break because fields only affect method parameter names in the generated methods.
+#### 重命名组件字段
+使用重命名重构IDE并生成。这件事情不应该发生，因为字段只影响生成的方法中的方法参数名称。
 
-#### Renaming component
-Use rename refactoring of your IDE and also rename the existing methods, setters and getters in the generated class and generate.
+#### 重命名组件
+使用重命名重构IDE，并重命名生成的类中的现有方法，在生成的类中setter与getter并重新生成。
 
-#### Adding new fields to a component
-Add the new fields and generate. This will result in compile errors because some methods now expect more parameters, e.g. e.AddXyz() and e.ReplaceXyz(). You'll have to update all the places where you call these methods.
+#### 向组件添加新字段
+添加新字段并生成。这将导致编译错误，因为某些方法现在需要更多参数，比如e.AddXyz（）和e.ReplaceXyz（）。您必须更新调用这些方法的所有位置。
 
-#### Removing fields from a component
-This will directly lead to compilation errors because at least the generated class is using them. In this case you can just comment out the implementation of the affected methods, e.g e.AddXyz() and e.ReplaceXyz(). After that, generate again.
+#### 从组件中删除字段
+这将直接导致编译错误，因为它正在使用中，至少生成的类正在使用它们。在这种情况下，您只需注释掉受影响方法的实现，例如e.AddXyz（）和e.ReplaceXyz（）。之后，再次生成。
 
-#### Deleting a component
-Delete the component and the generated class completely, then remove the component under componentTypes in ComponentIds (might have a prefix if you changed the context name). After that, remove/change your usages of the component and generate again.
-You may need to close unity and open again. Also make sure your code compiles when you remove the component, like remove all references to it as well.
+#### 删除组件
+完全删除组件和生成的类，然后删除ComponentIds中componentTypes下的组件（如果更改了上下文名称，则可能有前缀）。之后，删除/更改组件的用法并再次生成。您可能需要重启unity。还要确保删除生成器生成的相关代码，例如删除对它的所有引用。
 
-#### Renaming context names
-Use rename refactoring of your IDE to rename the ContextAttribute class name first, then generate.
+重命名上下文名称
+使用IDE的重命名重构来首先重命名ContextAttribute类名，然后生成。
