@@ -10,24 +10,26 @@
 - **[Event]**: 代码生成器将会为反应式的UI 生成相应的组件，系统。接口。
 - **[Cleanup]**: 代码生成器将会生成一处组件或者删除组件。
 
-## 上下文属性
+## [Context]上下文属性
+_你可以使用这个属性让它仅在特定的上下文中可以被获取; e.g., `[MyContextName]`, `[Enemies]`, `[UI]`, etc. 提高内存占用率。不仅如此，他还可以创建组件。_
 
-This attribute can be used for the following purposes:
-- Add a component to the default Context.
-- Add a component to a custom Context.
-- Generate a component from a `class`, `interface` or `struct`.
+上下文属性可以用于以下目的:
+- 添加组件到默认的上下文当中.
+- 添加组件到自定义的上下文当中.
+- 生成一个来自组件的`class`, `interface`或`struct`.
 
-When used simply as `[Context]` on a `class`, `interface` or `struct` the code generator will create a new `class` for you with the suffix `Component` and add this new class to the default context; e.g., if your class is called `Position` the generated component will be called `PositionComponent`.
+当在一个`class`, `interface` 或者 `struct`中简单使用`[Context]`属性，代码生成器将会创造一个新的类并命名为你的"class名称"+"Component"，然后将此添加到默认上下文当中。举个例子，如果您的类被调用，则将会调用Position生成的组件PositionComponent。
 
-If you would like to use a custom context, first you must define it in the [Entitas preference window](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-integration). After creating a custom context such as 'Enemies' the code generator will subclass the default context attribute so that you can simply use `[Enemies]` as your custom context attribute in your `class`, `interface` or `struct`. The custom context classes can be found as individual files in your Generated Folder with the format `{contextName}Attribute.cs`.
+如果你希望使用自定义的上下文，你必须在[Entitas首选项窗口](https://github.com/MkVno2/Entitas-CSharp-OYM/wiki/Unity-integration)定义它。创建自定义的上下文，比如'Enemies'，代码生成器将会继承默认上下文的属性，以便您可以简单的使用 `[Enemies]`在你的`class`, `interface`或`struct`作为自定义的上下文属性。你可以代码生成器的生成文件夹当中找到 `{contextName}Attribute.cs`，以查看当前已被自定义的上下文。
 
-### Example
+### 例
 
-Add some custom contexts in the Entitas preference window and click on "Generate":
+在Entitas首选项窗口中添加一些自定义的上下文，比如Game，GameState，Input等，然后单击 "Generate":
 
 ![Entitas.Unity.CodeGeneration](https://raw.githubusercontent.com/sschmid/Entitas-CSharp/develop/Readme/Images/Entitas.Unity.VisualDebugging-Preferences.png)
 
-You can now use the newly generated contexts attributes in your components:
+然后，您现在可以在组件中使用新生成的上下文属性。
+下面所有操作都是执行两个相同的操作：创建组件并将其添加到一个或者多个上下文当中。
 
 ```CSharp
 using Entitas;
@@ -57,11 +59,12 @@ public struct EditorOnlyVisual
 }
 ```
 
-All of the above performs the same two operations: create a component and add it to one or more contexts.
 
-## Unique Entities
 
-Add this attribute to components that should not have more than one instance in your application. This is an alternative for cases where you would want to use a singleton. It has the potential to throw an exception if circumvented in such a way that more than one entity with the component is found. It will generate the following additional properties and methods for the component:
+## [Unique]独特属性
+_代码生成器将会提供一个额外的方法，来确保最大仅有一个实体在这个组件上存在。_
+
+将这个属性添加组件上可以确保仅有一个实例在你的应用中。对于你想要使用单例的情况，这是一个不错的代替方法。如果有多个实体在Component被找到，那么它将以下面的方式抛出异常。同时它将会为组件生成一下附加属性和方法：
 
 - `Context.{ComponentName}Entity`
 - `Context.{ComponentName}.{ComponentProperty}` (non-flag components)
@@ -70,9 +73,9 @@ Add this attribute to components that should not have more than one instance in 
 - `Context.Remove{ComponentName}()` (non-flag components)
 - `Context.has{ComponentName}()` (non-flag components)
 
-### Example
+### 例
 
-Define your component:
+定义你的组件:
 
 ```CSharp
 using Entitas;
@@ -86,7 +89,7 @@ public class UserComponent : IComponent {
 }
 ```
 
-You now have the following properties and methods available:
+你现在可以使用以下属性和方法：
 ```CSharp
 var context = Contexts.core;
 var e = context.userEntity;
@@ -98,7 +101,8 @@ context.ReplaceUser("Max", 24);
 context.RemoveUser();
 ```
 
-## FlagPrefix
+## [FlagPrefix]前缀属性
+_这个属性可以给你的组件标记一个自定义的前缀。_
 
 Works only with components that act as flags. Flag components are empty classes, therefore have no fields and act as a form of boolean flag for entities. If this attribute is used in a component with public fields it will silently fail and no custom prefix will be generated.
 
