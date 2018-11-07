@@ -279,7 +279,7 @@ public class TutorialSystems : Feature
 
 *收集行为*
 
-# Next Steps
+# 下一步
 
 现在可能是回到[MatchOne](https://github.com/sschmid/Match-One)示例项目的好时机。您应该更容易检查项目中的代码，以确定您在屏幕上看到的效果是如何实现的。
 
