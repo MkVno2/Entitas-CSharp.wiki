@@ -1,21 +1,20 @@
-# Introduction
+# 介绍
+本教程将教授如何创建一个简单的“Hello World！” Unity与Entitas中的程序。目的是让您熟悉构成Entitas程序的不同部分，它们如何与彼此进行交互以及如何最佳地构建代码。
 
-This tutorial will teach how to create a simple "Hello World!" program in Unity with Entitas. The aim is to familiarize you with the different pieces that make up an Entitas program, how they interact with eachother and how to best structure your code.
+对于这样一个简单的程序来说，这似乎是一项非常繁重的工作，但我的目的是向您展示“Entitas Way”。以这种方式做事的好处一开始可能并不明显，但是在Etitas在处理他们的行为以后应该会具有一定的前瞻性。
 
-This will seem like an awful lot of work for such a simple program, but my intention is to show you the "Entitas Way". The benefit of doing things this way may not be obvious at first, but a little imagination should allow you to see how structuring your code like this can allow you to add and remove functionality from your game with relatively little pain. 
+为此，我已经准备了一些额外步骤，可以稍微扩展功能。一旦我们完成了设置项目的初步工作，您应该能够看到将它们插入现有游戏是多么容易。
 
-To this end I've included some bonus steps that extend the functionality slightly. You should be able to see how easy it is to plug them into our existing game once we've done the initial legwork to set up the project.
+项目文件
+完成的统一项目可以在这里从[github下载](https://github.com/FNGgames/Entitas-Hello-World-Unity-Example)
 
-### Project Files
-The finished unity project can be downloaded from github [here](https://github.com/FNGgames/Entitas-Hello-World-Unity-Example)
+# 准备工作
 
-# Prerequisite
+在我们开始之前，我们需要安装一个新的空Unity项目，并安装最新版本的Entitas。如果您需要帮助，请查看 [[step-by-step installation guide|Unity-Installation-Guide]]]
 
-Before we can begin we will need to have a new empty Unity project with the latest version of Entitas installed. Check out the [[step-by-step guide|Using-Entitas-with-Unity]] if you need help with that.
+# 第1步 - 创建您的第一个组件
 
-# Step 1 - Create your first component
-
-For this example we will only need one component. It's going to store the message we want to print to the console. Let's create create a new folder inside _Sources_ called "Components" and inside this new folder create a new C# script called "DebugMessageComponent".
+对于这个例子，我们只需要一个组件。它将把我们想要打印的消息存储到控制台。让我们在Sources中创建一个名为“Components”的新文件夹，在这个新文件夹中创建一个名为“DebugMessageComponent”的新C＃脚本。
 
 **DebugMessageComponent.cs**
 ```csharp
@@ -28,13 +27,13 @@ public class DebugMessageComponent : IComponent
 }
 ```
 
-Save your file, go back to Unity, wait for the compiler to complete, then click Generate again. You should now have a file inside your generated folder called GameDebugMessageComponent.cs (in Generated -> Game -> Components).  
+保存文件，返回Unity，等待编译器完成，然后再次单击Generate。您现在应该在生成的文件夹中有一个名为GameDebugMessageComponent.cs的文件（在Generated - > Game - > Components中）
 
-# Step 2 - Create your first System
+# 第2步 - 创建您的第一个系统
 
-We need a system to listen out for entities with this component added. We don't need it to update every frame, and we only care when an entity has been added - after that we can forget about it. ReactiveSystems are perfect for this.
+我们需要一个系统来监听添加了这个组件的实体。我们不需要它来更新每一帧，我们只关心添加一个实体 - 之后我们可以忘记它。ReactiveSystems非常适合这种情况。
 
-Our first system then is going to be a ReactiveSystem that operates on the Game context. When we notice that an entity has had a DebugMessageComponent added to it, we want to print that message to the log.
+然后，我们的第一个系统将成为一个在Game的上下文中运行的ReactiveSystem。当我们注意到实体已经添加了DebugMessageComponent时，我们希望将该消息打印到日志中。
 
 **DebugMessageSystem.cs**
 ```csharp
@@ -74,9 +73,9 @@ public class DebugMessageSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-# Step 3 - Create a "Hello World!" System
+# Step 3 - 创建“Hello World！” 系统
 
-We now have a component to hold the message data and a system to print the message whenever that component is added to an entity. We now need to create a system to generate the "Hello World!" message. We'll use an Initialize System since we want it to be created at the start of our program.
+我们现在有一个用于保存消息数据的组件和一个系统，可以在将该组件添加到实体时打印消息。我们现在需要创建一个系统来生成“Hello World！”的信息。我们将使用Initialize System来在程序开始时创建它。
 
 **HelloWorldSystem.cs**
 ```csharp
@@ -103,9 +102,9 @@ public class HelloWorldSystem : IInitializeSystem
 }
 ```
 
-# Step 4 - Bring your systems together into a Feature
+# 第4步 - 将您的系统整合到一个功能中
 
-Features are there to keep your systems organised. They also provide neat visual debugging tools for your systems and keep them visually separated for inspection in your Unity hierarchy. Let's put our two systems together into a feature now. The order in which we add them will define the order in which they get executed when the program runs. Features require that you implement a constructor, where you can use the `Add()` method to add your systems.
+整合到一个功能中可以保持您的系统井井有条。它们还为您的系统提供整洁的可视化调试工具，并将它们视觉分离，以便在Unity层次结构中进行检查。现在让我们将两个系统组合成一个功能。我们添加它们的顺序将定义程序运行时它们执行的顺序。功能要求您实现构造函数，您可以使用该Add()方法添加系统。
 
 **TutorialSystems.cs**
 ```csharp
@@ -121,9 +120,9 @@ public class TutorialSystems : Feature
 }
 ```
 
-# Step 5 - Putting it all together
+# 第5步 - 将所有内容放在一起
 
-To make all this code actually execute we need to create a `MonoBehaviour` that we can add to an object in our Unity hierarchy. In your Sources folder, create a new C# script and name it `GameController.cs`. This is our point of entry. It's responsible for creating, initializing and executing the systems. 
+为了使所有这些代码实际执行，我们需要创建一个MonoBehaviour可以添加到Unity层次结构中的对象的代码。在Sources文件夹中，创建一个新的C＃脚本并为其命名GameController.cs。这是我们的入口点。它负责创建，初始化和执行系统。
 
 **GameController.cs**
 ```csharp
@@ -158,29 +157,35 @@ public class GameController : MonoBehaviour
 }
 ```
 
-Once you've saved your script, create a new empty GameObject in your hierarchy and add your `GameController.cs` to it. Save your scene and press play. You should see "Hello World!" in your console.
+保存脚本后，在层次结构中创建一个新的空GameObject并添加GameController.cs到其中。保存场景并按下播放。你应该看到“Hello World！” 在你的控制台中。
 
 ![Success!](http://i.imgur.com/L00e3vg.png)
 
-*Success!*
+*Duang~*
 
-# Bonus steps
+# 额外的步骤
 
-## Fun with Reactive Systems
+## 关于反应系统的额外内容
 
-With your game running, open up the DontDestroyOnLoad object in the hierarchy. You should be able to quickly navigate to the entity you just created. You should be able to see it's DebugMessageComponent with the "Hello World!" message string. Take a look at what happens when you type into that field. 
+在游戏运行的情况下，打开层次结构中的DontDestroyOnLoad对象。您应该能够快速导航到刚刚创建的实体。同样你也应该能够看到它的DebugMessageComponent与“Hello World！” 消息字符串。猜一下当你输入那个字段时会发生什么（笑）。
 
-We've set up our message logging system to react to changes in DebugMesage components, every time you type into the field, the component is replaced and the reactive system is triggered. Now try removing the component and adding it again. Try clicking on the parent object and creating a new entity and adding the component to it. Notice how our logging system handles everything you are doing with ease. 
+我们已经设置了消息记录系统来响应DebugMesage组件中的更改，每次键入字段时，组件都会被替换，并且触发响应系统。
+不妨尝试一下：
+1）删除组件并再次添加。
+2）尝试单击父对象并创建新实体并将组件添加到该对象。
+请注意我们的日志系统如何轻松处理您正在做的所有事情。
 
 ![Inspecting Components](http://i.imgur.com/KAKthIK.png)
 
-*Components in the inspector*
+*inspector中的组件*
 
-## Cleanup System
+## 清理系统
 
-You've come this far, how about we add a couple of extra systems to the example? We already know that we don't need the components to stick around after we've used them. Let's implement a system that gets rid of them after the other systems have finished running.
+你到目前为止，我们在这个例子中添加了几个额外的系统怎么样？我们已经知道，在我们使用它们之后，我们不需要使用这些组件。让我们实现一个在其他系统运行完毕后摆脱它们的系统。
 
-Here we'll create an `ICleanupSystem` and we'll use a `Group` to keep track of entities with DebugMessages added to them. In our GameController we call `Cleanup()` after `Execute()` so we know that deleting these entities will not interfere with the Execute and Reactive systems that operate on them. In this way we could add more systems in the future that handle our messages in different ways (e.g. printing to a log file or sending them as emails). Thus we don't want our first messaging system to be responsible for destroying these entities, since that would interfere with the systems we have planned for the future.
+在这里，我们将创建一个ICleanupSystem，我们将使用a Group来跟踪添加了DebugMessages的实体。在我们的GameController中，删除这些实体不会干扰并不会干扰Execute和Reactive系统，所以我们可以在 `Execute()`之后调用 `Cleanup()`来减少系统的负担。 
+通过这种方式，我们可以在将来添加更多系统，以不同的方式处理我们的消息（例如打印到日志文件或将其作为电子邮件发送）。因此，我们不希望我们的第一个消息系统负责销毁这些实体，因为这会干扰我们未来计划的系统，所以我们需要把它独立开来。
+
 
 **CleanupDebugMessageSystem.cs**
 ```csharp
@@ -208,9 +213,9 @@ public class CleanupDebugMessageSystem : ICleanupSystem
 }
 ```
 
-## Log Mouse Clicks
+## 记录鼠标单击
 
-Lets extend our logging capabilities to log mouse clicks from the user. Here we will use an `IExecuteSystem` to listen for user clicks and create new DebugMessage entities. We can make use of Unity's Input class to grab user input and create new entities when inputs are received.
+让我们扩展我们的日志记录功能，以记录用户的鼠标点击。在这里，我们将使用IExecuteSystem来监听用户点击并创建新的DebugMessage实体。我们可以利用Unity的Input类来获取用户输入并在收到输入时创建新实体。
 
 **LogMouseClickSystem.cs**
 ```csharp
@@ -241,9 +246,9 @@ public class LogMouseClickSystem : IExecuteSystem
 }
 ```
 
-# Incorporating new features
+# 结合新功能
 
-You've done most of the heavy lifting now, so incorporating new systems is easy. In larger projects you can separate out your systems into logically connected features and enforce execution order between them. Since our project is fairly simple, we will add our new systems to our existing feature `TutorialSystems`. 
+你现在已经完成了大部分繁重的工作，因此很容易融入新系统。在较大的项目中，您可以将系统分离为逻辑连接的功能，并在它们之间强制执行命令。由于我们的项目非常简单，我们将新系统添加到现有功能中TutorialSystems。
 
 ```csharp
 using Entitas;
@@ -260,23 +265,23 @@ public class TutorialSystems : Feature
 }
 ```
 
-Now when you run your scene, you will notice that your hello world entity is no longer present, even though your message was displayed in the console. It was successfully deleted by our cleanup system. You'll also see your mouse clicks being logged to the console.
+现在，当您运行场景时，即使您的消息显示在控制台中，您也会注意到您的hello world实体不再存在。它已被我们的清理系统成功删除。您还会看到鼠标单击被记录到控制台。
 
 ![More Success](http://i.imgur.com/pIZScoz.png)
 
-*More success*
+*Duaaaaaaang~*
 
-## Pooling in action
+## 收集你的行为
 
-You might also notice that there is now 1 "reusable" entity listed on the game object in your hierarchy. This is entitas pooling the Entity for you to minimize garbage collection and memory allocation. Now try clicking your mouse. Notice your mouse clicks are being logged and their entities are also being cleaned up, and there is still only 1 reusable entity listed. This is because your mouse clicks were using the reusable one instead of creating a new one each time. If you try clicking both buttons together, two entities will be created in the same frame. Now you'll have two reusable entities. 
+您可能还注意到，层次结构中的游戏对象上现在列出了1个“可重用”实体。这是为了使您最大限度地减少垃圾收集和内存分配的实体。现在尝试单击鼠标。请注意，您的鼠标点击正在记录，并且他们的实体也正在被清理，并且仍然只列出了1个可重复使用的实体。这是因为您的鼠标点击使用的是可重复使用的鼠标，而不是每次都创建一个新的。如果您尝试同时单击两个按钮，将在同一帧中创建两个实体。现在你将拥有两个可重用的实体。
 
 ![Pooling](http://i.imgur.com/jQXz6DU.png)
 
-*Pooling in Action*
+*收集行为*
 
 # Next Steps
 
-Now might be a good time to go back to the [MatchOne](https://github.com/sschmid/Match-One) example project. You should find it much easier to inspect the code in the project to determine how the effects you see on screen are achieved.
+现在可能是回到[MatchOne](https://github.com/sschmid/Match-One)示例项目的好时机。您应该更容易检查项目中的代码，以确定您在屏幕上看到的效果是如何实现的。
 
 
 
