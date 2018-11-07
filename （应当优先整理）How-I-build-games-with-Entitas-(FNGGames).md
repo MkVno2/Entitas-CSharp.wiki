@@ -1,56 +1,54 @@
-This post is an explainer for how I structure my projects using Entitas. It assumes a decent undestanding of how entitas works, it is *not* inteded as a tutorial for any particular feature of Entitas. Instead it's meant to explain how one can structure code using Entitas to maximise clarity, stability and flexibility, especially in larger projects. I certainly do not claim this to be authoratative, it just the way I have learned to do things over my first few projects with Entitas. As always, YMMV.
+这个帖子用来说明如何使用Entitas来构建我的游戏工程。我会假定你对Entitas如何工作已经有了相当好的理解。这并不是一篇详细介绍Entitas特性的教程。相反，它旨在解释如何使用Entitas构建代码，并且最大程度地提高清晰度、稳定性和灵活性，尤其是在大型的工程中。我当然不会声称这是权威的，这只是我学会使用Entitas开发某些项目后的一些方法。
 
-I'm going to try to cover the following topics. I will use Unity to illustrate the concept of views and view controllers, but this way of thinking should apply regardless of the engine you're using.
+我将尝试涵盖以下主题。我会使用Unity作为示例来说明views和views controllers的概念，但是这种思维方式可以应用到各种引擎。
 
-* Defining Data, Logic and View layers
-* Maintaining separation between them
-* Abstraction via Interfaces
-* Inversion of Control
-* View layer abstraction (views and view controllers)
+* 定义Data, Logic, View layers
+* 维护他们之间的分离
+* 使用接口进行抽象
+* 控制反转
+* 抽象的视图层 (views and view controllers)
 
-## Definitions
+## 定义
 
-**Data**: The game *state*. Data such as health, inventory, experience, enemy type, ai state, movement speed etc. In Entitas these data live in *Components*.
+**Data**: 游戏的 *状态*。比如血量、物品栏、经验、敌人类型、AI状态、移动速度等等。在Entitas中这些数据都被存储到*Components*中。
 
-**Logic**: The rules for how the data can be transformed. PlaceInInventory(), BuildItem(), FireWeapon() etc. In Entitas these are *Systems*.
+**Logic**: 游戏数据遵循改变的规则比如 PlaceInInventory(), BuildItem(), FireWeapon() 等等。在Entitas中我们称呼它为*Systems*.
 
-**View**: The code responsible for displaying the game state to the player, rendering, animation, audio, ui widget etc. In my examples these will be *MonoBehaviours* living on *GameObjects*.
-
-**Services**: Outside sources and sinks for information e.g. Pathfinding, Leaderboards, Anti-Cheat, Social, Physics, even the game engine itself. 
+**View**: 代码负责展示给玩家游戏的状态，比如渲染，动画，音频，UI等等。在我的例子当中，他们都挂载在*MonoBehaviours*的*GameObjects*上。
+**Services**: 外部的信息来源或者信息池。比如：寻路，排行榜，反作弊，社交，物理，甚至是引擎本身。
  
-**Input**: Outside input to the simulation, usually via limited access to parts of the game logic e.g. controller / keyboard / mouse input, network input.
+**Input**: 外部的模拟输入，通常通过有限的入口进入部分游戏逻辑。比如：控制器、键盘、鼠标、网络输入等。
 
-## Architecture
+## 架构
 
-The core of any game is just a numerical simulation happening in a CPU. Every game is just a collection of data (the game's *state*) undergoing periodic numerical transformations (the game's *logic*). Game *state* includes things like score, health, xp, NPC dialog, inventories etc etc etc. The game's *logic* dictates the rules of the transformations that these data can undergo (calling `PlaceItemInInventory()` alters the game state in a defined manner). The entire simulation can exist without any additional layers.
+任何游戏的核心都只是CPU上的数值模拟. 每一款游戏都不过是一组数据（游戏的**状态**）的集合，这些数据会经历周期性的数值变换（游戏的**逻辑**）. 游戏的**状态**得分、血量、经验值、NPC对话、物品栏等等等等。 游戏的 *逻辑* 规定了这些数据可以经历的转换规则 (调用`PlaceItemInInventory()`用已定义的方式改变游戏状态).整个模拟系统可以不依赖于任何额外的层而存在。
 
-In general, the difference between a game and a pure simulation is that there is an external user in the loop, with the ability to use the simulation logic to change the game state manually from the outside. With the addition of user, there also comes the requirement of communicating the state of the simulation to her. This is the "View Layer". The part of the code base that is responsible for communicationg the game state by rendering actors to the screen, playing audio, updating UI widgets etc. Without this layer there is no way the user can understand or meaninfully interact with the simulation. 
+通常,一个游戏和纯粹的数值模拟器之间的区别在于循环中有外部的使用者,使用者有能力在外部使用模拟器已定义的逻辑改变游戏状态。. 随着用户的加入，就有了连接模拟器与用户的需求。这就是"View Layer".这一层代码库的一部分负责展现游戏状态，通过将角色渲染到屏幕上、播放音频、更新UI控件等方式。没有这一层用户就没有办法理解模拟器或者与模拟器进行有效的交互。
 
-Most game architectures aim to actively maintain a distinction between the *logic and data* layers and the *view* layer. The idea is that the simulation layers shouldn't care or even know that they are being drawn on a screen. The method that determines how a player's health should change when they take damage should not contain code for rendering a blood effect on the screen or playing a pain sound effect. 
+大多数游戏架构的目标在于维护 *logic and data* layers and the *view* 的层.而我们的核心想法就是模拟层不应该关心或者知道他们是如何被渲染到屏幕上的。比如当玩家受到攻击后改变血量的方法，就不应该包含渲染特效或者播放音频的代码。
 
-The way I maintain this separation is by structuring my project following the diagram below. I'll try to describe each part of the diagram and broadly how concepts like abstraction, through the use of interfaces, helps to acheive this.
+我维护这种分离的方式是依照下图来构建我的工程。我将试着叙述图中的每一部分，然后使用接口或helps来拓展类似于抽象这样的概念。
 
 ![Architecture Diagram](https://i.imgur.com/RDWkaPX.png)
 
-## Abstraction in action
+## 功能的抽象
 
-Abstraction (in this specific case) is the process of removing strong coupling between *what* you want to do and *how* you want to do it. As a very simple example, let's imagine a function for writing out debug text somewhere the user can see it. 
+抽象（在当前特定的语境中） is the process of removing strong coupling between *what* you want to do and *how* you want to do it（大致意思是指，在你想做的和你需要的之间进行强解耦）。举个很简单的例子，你需要准备一个写日志的功能，日志需要提供给用户查看。
 
-**Naive approach**
+**Naive approach（拿衣服的方法）**
+最拿衣服的方法，我确定大多数读者已经知道如何避免了（然而我没能避免），就是在每一个需要写日志的system中调用Debug.Log。这将立刻给代码库带来很高的耦合度，以后维护起来将是一场噩梦。
 
-The most naive approach, which i'm sure most readers will know to avoid already, would be to place a call to `Debug.Log` inside every system that needs to write a log message. This immediately introduces strong coupling all over our code base and makes it a nightmare to maintain.
+**拿衣服的方法带来的问题**
 
-**Problems with the naive approach**
+我们假设如果你想要用更合适的方法，比如将日志写入文件的方法来代替Debug.Log，会发生什么？如果是添加一个游戏中的调试控制台，并将信息记录下来呢？你将不得不浏览整个代码库，然后添加或者替换这些方法调用。这是一场真正的噩梦，即使是一个中等大小的项目。
 
-What happens when you want to stop using `Debug.Log` in favour of a proper log-to-file solution? What about when you get around to adding an in-game debug console and I want to print messages to that as well? With the naive approach you have to go around your entire code base and start adding or replacing these method calls. This is a truly nightmarish problem in even a medium sized project.
+这些代码可读性差，易混淆，没有进行职责的分离。果你已经完成过一个Unity项目，你可能觉得很OK因为这些事Unity都已经做了打日志这件事。在这里我告诉你，这一点都不OK。你的CharacterController不应该直接去解析用户输入，不应该跟踪物品栏，不应该播放脚步声音频，也不应该发布facebook消息，而应该控制角色移动，并且只用于控制角色移动。你应该尝试分离你代码所关注的地方。
 
-You also have unreadable, confusing code. There is no separation of responsibilities. If you've ever completed one of Unity's example projects you'll probably have seen this and thought it's ok because Unity do it. I'm here to tell you *it's not ok*. Your character controller shouldn't be parsing raw user input, tracking inventory, playing footstep sounds and posting messages on facebook as well as making your character move. It should just be making your character move. *Separate your concerns*. 
+**代码解耦-Entitas方法**
 
-**Decoupled code - the Entitas approach**
+假设你对这些问题太熟悉了，所以希望寻求用Entitas来解决。那现在就来谈一谈Entitas方式的好处：
 
-You probably came to Entitas in the first place because you're all too familiar with these sorts of problems. So let's do it the Entitas way now to show how much better it is:
-
-In Entitas we would probably acheive this by creating a `LogMessageComponent (string message)` and designing a `ReactiveSystem` that collects these messages and does the actual work. With this setup we can easily create an entity, hang the component on it and have it print the message to the console.
+在Entitas中我们通过创建LogMessageComponent(string message)的方法，然后设计一个ReactiveSystem来实现这个功能，这个system用来收集信息并且做具体的代码实现。有了这个设置，我们可以很容易地创建一个Entity，给它挂上组件以使它能够向控制台打印信息。
 
 ```csharp
 using UnityEngine;
@@ -79,19 +77,21 @@ public class HandleDebugLogMessageSystem : ReactiveSystem<DebugEntity> {
 }
 ```
 
-Now whenever something wants to create a log message it just creates an entity and the system takes care of it. We are free to change our implentation as many times as we like and we will only ever have to change the code in one place (inside that system).
+现在，不论什么时候想要创建日志信息，创建一个Entity然后交给System处理。具体的实现我们可以想改多少次就改多少次，并且只在代码的一个地方改（System中）。
 
-**Problems with (pure) Entitas approach**
+**只有Entitas时的问题**
 
-This approach will be sufficient for some users, especially in smaller projects like MatchOne. But it is not without problems of its own. We have added a strong dependency on UnityEngine because we are using its API inside our system. We have also written our implentation directly into our system. 
+这种方法对某些用户来说足够了，尤其是类似于MatchOne这样的小项目。但是它本身并不是没有问题。我们添加了对UnityEngine的一个很强的依赖，因为我们在System中使用了它的API。我们也在System中直接写了功能的实现。
 
-While this is no problem in the case of `Debug.Log()`, which is one line of code, what if part of your logging involved parsing a json file or sending the message over a network? Now you have lots of implentation-specific boiler-plate code in your systems. You also have a ton of dependencies and `using` statements all over the place (UnityEngine / JSON library / Networking Library etc). The code is more difficult to read and more resistant and error prone with respect to changes to your toolset. God forbid you ever have to change engine, that's a complete re-write of your game code.
+使用Debug.Log()在这种情况下似乎不是问题，毕竟只是一行代码。但是如果里面包含解析json文件的操作或者需要发送网络消息怎么办？现在你的系统里有很多具体的代码实现。也有很多依赖和using 声明（UnityEngine/JSON library/Networking Library等等）。代码的可读性很差，如果考虑到工具库变化的话还很容易出错。如果有一天改变了引擎，所有游戏代码需要完全重写。
 
-## Interfaces by example
+使用Debug.Log()在这种情况下似乎不是问题，毕竟只有一行代码。但是，如果里面包含解析json文件的操作或者需要发送网络消息怎么办？现在你的系统里有很多具体的代码实现。也有很多依赖和using 声明（UnityEngine/JSON/.NET等等）。不仅代码的可读性会很差，同时如果工具库发生变化还会非常容易出错，如果有一天改变了引擎，你的游戏代码就全部需要重写。
 
-The way to solve these dependency and clarity problems in C# is through the use of interfaces. An interface is a like a contract. By telling the compiler you class implements an interface, you are saying "this class has the same public API as this interface". 
+## 使用接口的示例
 
-When i write interfaces I am thinking "what information or functionality does my game need from this thing?", then I try to come up with a descriptive, simple API for it. For a logging service we might only want one method, a simple `LogMessage(string message)`. Expressed as an interface that looks like this:
+在c#中，解决依赖性和提高代码清晰度的方法是使用接口。一个接口就类似于一个约定。告诉编译器你的类实现了一个接口，就好比你说“这个类作为这个接口出现时具有相同的公共的API”。
+
+当我声明接口时我会想“我的游戏需要从这个接口中获得什么样的信息或功能”，然后我会试着为它提供一个描述性的、简单的API。对于日志功能来说我们只需要一个方法，一个简单的·LogMessage(string message) 。用接口实现如下：
 
 ```csharp
 // the interface 
@@ -123,7 +123,7 @@ public class JsonLogService : ILogService {
 }
 ```
 
-By saying your class implements `ILogService` you are guaranteeing to the compiler that it has the method `void LogMessage(string message)`. This means you can use it in the reactive system as before. This system only sees the interface `ILogService`. If we pass in a `JsonLogService` to the system, we will get a json file with our log messages in it, but we won't be able to access the public string fields of the `JsonLogService` class since they're not included in the interface. Note that now we have pass in an instance of `ILogService` to the system's constructor. I'll return to this later.
+通过继承`ILogService`，你可以保证编译器中会有`void LogMessage（string message）`的方法。这意味着您可以像以前一样在反应系统中使用它。在该系统只能关注`ILogService`。如果我们给系统传递一个`JsonLogService`，我们将获得一个带有日志消息的json文件，但是我们将无法访问`JsonLogService`类的公共字符串字段，因为在接口中天门没有被定义。值得注意的是，现在我们已经将`ILogService`的实例传递给系统的构造方法。我会在下文中稍后给出解释：
 
 ```csharp
 // the previous reactive system becomes 
