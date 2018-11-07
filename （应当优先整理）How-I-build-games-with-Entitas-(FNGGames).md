@@ -151,7 +151,7 @@ public class HandleDebugLogMessageSystem : ReactiveSystem<DebugEntity> {
 }
 ```
 
-A more complex example from my projects is `IInputService`. Again, I am thinking, what do i need to know about the user input? Can i define a simple set of properties and methods that would get me what i need? Here is part of my interface:
+在我的工程中一个更复杂的例子是IIputService 。我又开始想了：我需要知道用户的什么输入呢？我是否可以定义一组简单的属性或方法来获取到我想得到的信息？以下是我的接口的一部分:
 
 ```csharp
 // interface
@@ -174,8 +174,7 @@ public class UnityInputService : IInputService {
    // ... 
 }
 ```
-
-I can now write an `EmitInputSystem` to pull the input data into Entitas. Now it is game data that can be reacted on to do other things. The beauty of this approach is that i can swap out my unity implentation for one that uses an asset store solution such as InControl without changing any game code. Notice that in the system below the code only queries the interface.
+现在我可以写一个EmitInputSystem 来向Entitas中发送输入数据。现在这些数据成为了游戏数据的一部分，并且可以驱使其他模块做其他的事。这种方法的好处是我可以将使用Unity的实现替换为InControl，而不用修改任何游戏代码。注意以下的系统中，我们的代码只实现这个特定的接口。
 
 ```csharp
 public class EmitInputSystem : IInitalizeSystem, IExecuteSystem {    
