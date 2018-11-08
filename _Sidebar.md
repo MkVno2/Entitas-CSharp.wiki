@@ -18,6 +18,9 @@
 - [[系统|Systems]]
 - [[属性词|Attributes]]
 - [[代码生成器|Code-Generator]]
+- [[详细案例|如何使用Entitas的逻辑编辑一个游戏 (FNGGames)]]
+
+
 
 ### Other
 - [[Wiki Help Needed|Help-Wanted]]
