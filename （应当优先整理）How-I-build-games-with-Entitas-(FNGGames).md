@@ -206,17 +206,17 @@ public class EmitInputSystem : IInitalizeSystem, IExecuteSystem {
     }
 }
 ```
+现在我希望你已经理解了我说的"抽象"，我刚从一个任务当中*抽象* 了一个需要执行的逻辑，也就是我从how中抽象了what。在Input示例中我说了，我关心的只是我可以查询用户是否按下了Button（A），我不关心这个（A）来自于键盘还是鼠标还是网络连接。这无关于我的游戏在哪获取到了它。
 
-By now I hope you can see what I mean when I say "abstraction". I am *abstracting* the logic from the implentation, the *what* from the *how*. For the input service I am saying that all I care about is that I can query whether the user has pressed ButtonA, i dont care whether this comes from a keyboard or a mouse or a smartphone through a network connection. None of that matters to the part of my game where I'm actually reading the input. 
+对于“获取time delta”功能来说，我不需要知道是来自Unity还是XNA还是Unreal，我只需要知道它是多少，这关系到我要将角色在屏幕上移动多少距离。
 
-For the time service I am saying "give me the time delta", i dont need to know if it was Unity or XNA or Unreal that provided it, i just need to know what it is so i can figure out how much to move this guy around on the screen.
+## 控制反转
 
-
-## Inversion of control
+现在我们要向代码中引入一种之前没有遇到过的复杂情况：现在我们的system需要一个继承自某个接口的实例的引用。在上面的例子中我是通过构造方法传入的，但是这将导致许多具有不同构造方法的system。我们想要的是这些Service实例是全局可访问的。我们也希望在代码库中只有这么一个地方，这个地方靠近应用的初始化点，在这个地方我们可以决定使用接口的哪些实现。也是在这里，我们创建实例，并使这些实例全局可访问，以便可以在system中查询到，而不必把它们传入每一个单独的构造方法中。幸运的是这使用Enitas实现起来超级简单。 
 
 We have introduced one complication into our code which we didn't have before: now we have to get a reference to an instance of the service interface into the system somehow. In the above examples I've passed it in via the constructor, but this would lead to lots of systems with different constructors. What we'd like is to have our service instances to be globally accessible. We'd also like to have only one place in our code base, somewhere near application start, where we decide *which* implementations of these interfaces we will use. From there we need to create instances of them and make them globally accessible so they can be queried in systems without having to pass them into every individual constructor. Luckily this is super-easy to do with Entitas.
 
-My approach to this is to first create a helper class that has a reference to each service in it:
+我的方法是首先创建一个Helper类，其中包含每一个Service的引用:
 
 *Services.cs*
 ```csharp
@@ -245,7 +245,7 @@ public class Services
 }
 ```
 
-Now in my game controller I can simply initialise it as follows:
+现在可以在GameController里面很轻易的初始化它：
 
 ```csharp
 var _services = new Services(
@@ -261,7 +261,7 @@ var _services = new Services(
 );
 ```
 
-In my `MetaContext` I have a set of unique components that hold instances of these interfaces. For example: 
+在MetaContext 里面有一组unique components持有这些接口的实例。比如：
 
 ```csharp
 [Meta, Unique]
@@ -270,7 +270,7 @@ public sealed class TimeServiceComponent : IComponent {
 }
 ```
 
-Finally I have a `Feature`, the very first to run in my systems heirarchy, called `ServiceRegistrationSystems`. This takes in an extra `Services` argument in its constructor, then passes the services down to initialize systems. These systems simple assign the instances in `Services` to the unique components in the meta context. 
+最后有一个继承自功能的类 ，它在系统层面上第一个运行，叫做ServiceRegistrationSystems 。它的构造方法里有一个额外的Services 参数，然后把这个services向下传入到initialize systems。这些system简单地将Servives 中的实例分配给MetaContext中的unique components。
 
 *ServiceRegistrationSystems.cs*
 ```csharp
@@ -291,7 +291,7 @@ public class ServiceRegistrationSystems : Feature
 }
 ```
 
-*Example of one of the registration systems*
+*一个RegistrationSystems示例*
 ```csharp
 public class RegisterTimeServiceSystem : IInitializeSystem
 {
@@ -310,19 +310,16 @@ public class RegisterTimeServiceSystem : IInitializeSystem
     }
 }
 ```
+最后的结果是我们可以通过访问Contexts实例（_context.meta.timeService.instance）全局访问这些service实例。而且我们只在一个地方创建它们，所以回滚、修改实现或者模拟现实用于测试都变得轻而易举。你也可以轻松使用编译指令获得指定平台的实现或者只在调试状态下有效的实现。我们使用了“控制反转”的依赖性解决方式，（依赖性）从system类的深处转到了应用的顶部（初始化处）。
 
-The result is we now have global access to the service instances through the Contexts instance (`_contexts.meta.timeService.instance`). We also created all of them in one place, so it is trivial to go back, change implentation or mock up dummy implentations for tests. You could also easily use compiler directives to give you platform specific, or debug-build specific implentations. We have "inverted control" of dependency resolution, from deep within our systems classes to right at the top of our applciation.
+## View layer的抽象
+目前为止，我们看到了上图中左侧的service接口，现在来看一看右侧的View接口。工作方式很相似。就像之前说的，View层关心的是将游戏状态展现给玩家，包括动画、声音、图片、网格、渲染等等。目标同样是消除对游戏引擎或第三方库的依赖性，得到纯粹的、描述性的system代码，避免任何具体的实现。
 
+一个拿衣服的方法是用一个ViewComponent 里面引用一个GameObject。然后可能需要一个简单的标记componentAssignViewComponent 来说明我们需要一个新的GameObject作为Entity的view。要使用的话需要写一个reactive systerm作用于AssignView 和过滤器!entity.hasView 来确保只在需要的地方添加view。在这个system，甚至是component中，你可能会直接使用Unity的API。这当然不能实现我们设置的目标。
 
-## View Layer Abstraction
+在这里可以使用上文中提到的service形式，连同更深一层次的对view的抽象。同样，思考一下在view中需要什么数据或功能，然后为它写一个接口。这将决定system代码如何从view中get或set数据。不妨把它叫做“ViewController”——这是直接控制View对象的代码块。典型的，里面可能包含transform信息（位置/旋转/缩放），也可能有标签、层、名称、enable状态。 
 
-So far, we've looked at the service interfaces from left of the diagram, now let's take a look at the View interfaces from the right hand side. The work in much the same way. As we've  said, the View layer is the stuff concerned with displaying the game state to the player - animations, sounds, sprites, meshes, renderers etc. The goal here is again to remove concrete dependencies on a particular game engine or 3rd party library, and also to have clean, descriptive code inside our systems without any nitty-gritty implentation details.
-
-A naive approach would be to have a `ViewComponent` with a reference to a gameobject on it. Then perhaps a simple flag component `AssignViewComponent` to indicate we need to create a new gameobject to act as the view for this entity. To use this you'd write a reactive system that reacts on `AssignView` and filters for `!entity.hasView` to ensure we don't add a view where it's not needed. In this system you'd have to use the unity API directly inside your system code and even inside your components. This of course fails to acheive all the goals we have set for ourselves.
-
-Here we can make use of the service patten described above, along with a further set of abstractions for the views. Again, think about what data and functionality you actually need from your views, and write an interface for it. This will be how your systems code sets or gets data from your views. I call this a "ViewController" - that is the piece of code that controls the View objects directly. Typically this will contain tranform information (position / scale / rotation) as well as things like tags, layers, names, enable / disable status.
-
-The view, by its nature, is bound to an entity, and it may need to do work with information from both that entity and other parts of your game state. For this I want to pass in references to the entity and the Contexts instance when i set up the view. I will also want the ability to destroy the view from inside my entitas code. Here is a simple example:
+很自然的，view同样应该绑定到Entity，并且它可能需要处理这个Entity和其他游戏状态的信息。为此，需要在设置view的时候，传入entity引用和Contexts实例。也要能够在entity代码内部销毁view。示例如下：
 
 ```csharp
 public interface IViewController {
@@ -334,7 +331,7 @@ public interface IViewController {
 }
 ``` 
 
-Here is an implentation of this interface for Unity:
+这是在Unity中对这个接口的一个实现：
 
 ```csharp
 public class UnityGameView : MonoBehaviour, IViewController {
@@ -362,7 +359,8 @@ public class UnityGameView : MonoBehaviour, IViewController {
 }
 ```
 
-We will need a service to create these views and binds them to entities. This is my `IViewService` and its implentation for Unity.
+在这里需要一个service用于创建这些view并与entity绑定。这是我的IViewService 接口和在它Unity中的实现。 
+一个component持有这个view controller
 
 A component to hold the view controller
 ```csharp
@@ -372,7 +370,7 @@ public sealed class ViewComponent : IComponent {
 }
 ```
 
-An interface to define the two things i need to be able to ask the view service for
+一个接口来定义我需要能够访问view service的两件事情
 ```csharp
 public interface IViewService {   
     // create a view from a premade asset (e.g. a prefab)
@@ -380,7 +378,7 @@ public interface IViewService {
 }
 ```
 
-A Unity implementation of the view service:
+view service在Unity中的实现：
 ```csharp
 public class UnityViewService : IViewService {
     public IViewController LoadAsset(Contexts contexts, IEntity entity, string assetName) {
@@ -392,8 +390,8 @@ public class UnityViewService : IViewService {
     }
 }
 ```
+一个LoadAssetSystem用于加载资源并且绑定view
 
-A LoadAssetSystem that loads the asset and binds the view
 ```csharp
 public class LoadAssetSystem : ReactiveSystem<GameEntity>, IInitializeSystem {
     readonly Contexts _contexts;
@@ -417,7 +415,8 @@ public class LoadAssetSystem : ReactiveSystem<GameEntity>, IInitializeSystem {
 }
 ```
 
-An example position system that uses the abstracted view instead of talking directly to Unity.
+以下是一个position system示例，使用了抽象的view而不直接与Unity交互。
+
 ```csharp
 public class SetViewPositionSystem : ReactiveSystem<GameEntity> {
     // collector: GameMatcher.Position;
@@ -430,17 +429,16 @@ public class SetViewPositionSystem : ReactiveSystem<GameEntity> {
 }
 ```
 
-There are no dependencies to Unity engine in our code, components and systems reference only the interfaces we've written. There is no detailed implentation in the code (don't have to worry about accessing gameObjects and trasnforms, we are simply setting a property in an interface). 
+代码中没有对Unity引擎的依赖，component和system只引用了接口。代码中也没有具体的实现（不用担心关于访问GameObject和Transform的问题，只需要简单地去设置接口里的属性）
 
-**Problems with this approach**
+**这种方法的问题**
 
-There is one obvious flaw - that you are now writing systems in your game code which are responsible for talking to the view layer - this breaks one of our earlier prinicples - that our simulation should not need to know that it is being drawn. There is another way to do set things up in Entitas that does more to enforce fully decoupled views - that is the Entitas "Events" functionality.
+有一个很明显的瑕疵——我们在代码中写了一个system用来与view层交互——这破坏了我们之前的原则，也就是模拟器不应该知道自己是否被渲染。在Entitas中有另一种强制完全与view解耦的方法——就是Entitas的“事件”功能。
 
-## Events
+## Events事件属性
+在游戏Match-One中，Simon并没有ViewComponent。事实上，没有任何游戏代码知道他正在被渲染。代替MonoBehaviour的是事件监听器。我将使用事件来重构上面的示例，以此展示如何简化游戏逻辑，甚至是将模拟器层与view层完全解耦。 
 
-In Match-One, Simon has no ViewComponent. In fact, nothing in the game code even knows it's being drawn at all. Instead his View MonoBehaviours are just event listeners. I will recreate the above example using events to show how this can simplify your game logic even further and fully decouple the simulation layer from the view layer.
-
-First we need a component tagged with the [Event] attribute to generate the listeners and event systems we'll need. Let's use the Position example again.
+首先，需要一个使用[Event]属性标记的component，用来生成我们需要的监听器和事件系统。这里再次以Position功能为例：
 
 ```csharp
 // [Game, Event(true)] (Event(true) DEPRECATED as of Entitas 1.6.0) 
@@ -450,7 +448,7 @@ public sealed class PositionComponent : IComponent {
 }
 ```
 
-The new attribute will generate a `PositionListenerComponent` and an `IPositionListener` interface. Now I will write another interface that will apply to *all* event listeners so that i can safely intialize them when they're created:
+这个新的属性（Event(true)）会生成一个PositionListenerComponent 和一个IPositionListener 接口。现在写另外一个接口来作用于全部的事件监听器，所以就可以在它们创建的时候安全地进行初始化。
 
 ```csharp
 public interface IEventListener {
@@ -458,7 +456,7 @@ public interface IEventListener {
 }
 ```
 
-We will now have no further need for the view component or the return value from our LoadAsset method in the view service, so we can remove them. Finally we will add some code to the view service to identify and initialize these event listeners if it finds them on an asset:
+现在不在需要view component或view service中的LoadAsset方法的返回值了，所以我们可以移除它们。现在需要在view service中添加代码来识别并且初始化asset中的事件监听器：
 
 First update our IViewService:
 ```csharp
@@ -498,8 +496,7 @@ public class UnityViewService : IViewService {
     }
 }
 ```
-
-Now we can get rid of all of our `SetViewXXXSystem` classes since we wont be telling the view to do anything. Instead we will be writing monobehaviours that listen for changes in position, such as:
+现在可以摆脱所有的类似于`SetViewXXXSystem` 这样的类了，因为不再需要通知view执行操作。取而代之的是写monobehaviour脚本来监听位置的改变，比如：
 
 ```csharp
 public class PositionListener : MonoBehaviour, IEventListener, IPositionListener {
@@ -517,32 +514,26 @@ public class PositionListener : MonoBehaviour, IEventListener, IPositionListener
 }
 ```
 
-If we add this script to a prefaband generated `EventSystems` to the game controller, the gameobject transform will stay perfectly in sync with the entity's PositionComponent without any help from systems. The view's position is fully decoupled from the entity's position in the simulation layer. You can easily add events to any component you like, recreating all the functionality you had in the original IViewController interface, getting rid of it all together in favour of event listeners.
+如果把这个脚本添加到一个预制体上然后在game controller中生成EventSystems ，那这个GameObject的位置就会与entity中的PositionComponent完美同步，而不需要systems。那view层物体的位置就完全与模拟器层中entity中的位置完全解耦了。可以轻松地向component中添加事件。重构在之前IViewContoller接口中所有的功能，使用事件监听可以完全摆脱它。
 
-This pattern of loading assets through a service also gives us the ability to control the initialization of and information flow to our views. You could add as many as you like (IAudioPlayer, IAnimator, ICollider etc) and pass each of them references to the contexts and / or the entity they are associated with. You control the order and timing of the initialization (no more wondering when Start() and Update() will get called by Unity, no need to null check everywhere in case Start() got called too early).
+使用service来加载资源的模式，有控制view层中信息流初始化的能力。可以随意添加（IAudioPlayer，UAnimator，ICollider等等）然后将它们的引用传递给contexts或者相关的entity。你可以控制初始化的顺序和时间（不再需要关心Unity中Start()和Update()的调用时间，Start()执行过早时检查是否为空等问题）。
 
-Now you can have views handle things on their own - view controllers become simple event listeners, reacting to changes in components of interest, but with no need to ever send information back to the simulation layer (except perhaps to hang an xxxListenerComponent on an entity during intialization). You can implement an entire animation system in Unity through monobehaviour event listeners without having any reference to it in your simulation layers. The same goes with audio, particles, funky shaders etc. 
-
-
-## Summing up
-
-This is ideal. We have now acheived all the goals we set out at the start. 
-
-We have fully decoupled our entitias code from our game engine and any 3rd party libraries we've got lying around. 
-
-We have a simulation layer (data in components and logic in systems) that is completely engine agnostic. There is now just one folder in our project containing the actual Unity implentations of our various interfaces. This is the only folder we will have to touch if we decide to move everything out of Unity to XNA tomorrow. 
-
-We have one place at the top of our application where we decide which implentations we will use. We can use this to mock up test situations, try out new 3rd party solutions, or simply change our minds about how things should work, without touch the game logic in any way.
-
-Our simulation layer is fully decoupled from the view layer, and once we've got events up and running we have a code base that doesn't event know it's being drawn. The entire simulation could run happily on a headless server, leaving the view code to run on the client machines.  
-
-Finally, when we look at our game logic, it is clean and easy to read. Complex implementation is hidden away and replaced with simple calls to descripively named methods and properties. We can design our interfaces to only contain fields of interest, we no longer have to see huge intelli-sense dropdowns filled with irrelevant information. We will only have access to what we need.
+现在能够做到使view层控制自身——view controller变成了简单的事件监听器，在关注的组件改变时触发，而完全不需要向模拟器层返回信息（除了在初始化时向entity上挂一个xxxListenerComponent的情况）。可以在Unity中实现一整个动画系统，通过monobehaviour事件监听器，而不用在模拟器层中引用它。同样适用于音频、粒子、着色器等等。
 
 
+## 总结
 
+很完美，我们实现了开始时设置的所有目标。
 
+我们将entitas代码与游戏引擎和第三方库完全解耦了。
 
+我们有一个模拟器层（数据在component中，逻辑在system中），这对引擎来说是完全不可知的。而在工程中也只有一个文件夹包含各种接口针对Unity的实现。这也是唯一一个，当我们想将引擎从Unity改为XNA时，需要改变的文件夹。
 
+在应用的顶部，有一个地方会决定使用哪个实现。可以在这里进行测试模拟、尝试新的第三方解决方案、或者轻松的改变游戏内事物如何运行的想法，而不以任何方法改变游戏逻辑。
+
+模拟器层与view层是完全解耦的，一旦事件系统运行起来，我们的游戏逻辑甚至不知道正在被渲染。整个模拟器可以在服务器端运行，而视图层在客户端运行。
+
+最后，再回头看一下游戏逻辑，会发现它清晰易读。复杂的实现被隐藏，而只有一些描述性的方法和属性的调用。设计只包含关注字段的接口，再也不用看到巨大的包含无用信息的intelli-sense 下拉框。我们将只能访问我们真正需要的东西。
 
 
 
