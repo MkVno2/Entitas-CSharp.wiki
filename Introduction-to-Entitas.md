@@ -116,7 +116,7 @@ collector.ClearCollectedEntities();
 ```csharp
 collector.Deactivate();
 ```
-## <a name="Group">收集器(GameMatcher)
+## <a name="Group">匹配器(GameMatcher)
 待补充
 ## <a name="Group">视图(View)
 待补充
