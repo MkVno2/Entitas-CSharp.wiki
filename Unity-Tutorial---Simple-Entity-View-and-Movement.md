@@ -55,9 +55,9 @@ public class SpriteComponent : IComponent
 }
 ```
 
-We're going to move some of our entities, so we'll create a flag component to indicate entities that can move ("movers"). We'll also need a component to hold the movement target location and another flag to indicate that the movement has completed successfully. 
+我们需要移动一些实体，所以我们可以创造做一个标签组件("movers")来表明这些实体是需要移动的，我们同样需要一个存储移动组件的目标位置的组件，和一个告诉我们移动成功的组件。
 
-*Components.cs (contd)*
+*Components.cs (续)*
 ```csharp
 [Game]
 public class MoverComponent : IComponent
@@ -76,7 +76,7 @@ public class MoveCompleteComponent : IComponent
 }
 ```
 
-Finally we have the components from the Input context. We are expecting user input from the mouse, so we'll create components to store the mouse position that we will read from Unity's **Input** class. We want to distinguish between mouse down, mouse up, and mouse pressed (i.e. neither up nor down). We'll also want to distinguish the left from the right mouse buttons. There is only one left mouse button, so we can make use of the **Unique** attribute. 
+最后我们有一个来自Input context的组件。我们预期来自使用者鼠标的讯息，所以我们需要创建一个组件来存储鼠标的位置。我们同样需要区分鼠标左键与鼠标右键，鼠标是弹起还是按下。一个正常的鼠标一般只有一个鼠标左键，所以我们可以使用**[Unique]**标签。
 
 *Components.cs (contd)*
 ```csharp
@@ -109,15 +109,16 @@ public class MouseUpComponent : IComponent
 }
 ```
 
-You can save all of these Component definitions in a single file to keep the project simple and organized. In the finished project it is called `Components.cs`. Return to Unity and allow the code to compile. When compiled, hit **Generate** to generate the supporting files for your components. Now we can begin to use those components in our systems.
+你可以用一个文件存储你所有的组件定义来维持项目的简洁有序。在这个项目当中这个文件叫做componenet.cs。好现在我们返回untiy并且点击**Generate**来在你的组件中添加支持。现在我们可以开始使用这些组件制作我们的系统。
 
-# Step 3 - View Systems
+# Step 3 - View Systems（视图系统）
 
-We need to communicate the game state to the player. We will do this through a series of **ReactiveSystems** that serve to bridge the gap between the underlying state and the visual representation in Unity. **SpriteComponents** provide us a link to a particular asset to render to the screen. We will render it using Unity's **SpriteRenderer** class. This requires that we also generate **GameObjects** to hold the SpriteRenderers. This brings us to our first two systems:
+我们需要维持玩家与游戏之间的通行， 我们需要通过一系列的**ReactiveSystems**来弥合代码层与视觉渲染层之间的间隙。 我们需要通过unity的 **SpriteRenderer** 类来渲染我们的组件. 这要求我们生成 **GameObjects** 来储存它，我们来看到下面这个系统:
 
 ## AddViewSystem
+AddViewSystem系统用来识别具有“SpriteComponent”但没有关联** GameObject **的实体。因此，我们仅仅对包含`SpriteComponent`且不包含`ViewComponent`的实体做出反应。构建系统时，我们还将创建一个父物体** GameObject **来保存所有子视图。当我们创建一个GameObject时，我们设置它的父节点，然后我们使用Entitas的“EntityLink”功能，在GameObject和它所属的实体之间创建一个链接。
 
-The purpose of this system is to identify entities that have a `SpriteComponent` but have not yet been given an associated **GameObject**. We therefore react on the addition of a `SpriteComponent` and filter for `!ViewComponent`. When the system is constructed, we will also create a parent **GameObject** to hold all of the child views. When we create a GameObject we set its parent then we use Entitas' `EntityLink` functionality to create a link between the GameObject and the entity that it belongs to. You'll see the effect of this linking if you open up your Unity hierarchy while running the game - the GameObject's inspector pane will show the entity it represents and all of its components right there in the inspector.
+值得一提的是：如果在运行游戏时打开Unity层次结构，您将看到此链接的效果 - GameObject的检查器窗格将在检查器中显示它所代表的实体及其所有组件。
 
 *AddViewSystem.cs*
 ```csharp
