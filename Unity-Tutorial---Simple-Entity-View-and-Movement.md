@@ -297,11 +297,11 @@ public class ViewSystems : Feature
 }
 ```
 
-# Step 4 - Movement Systems
+# Step 4 - 移动系统
 
-We will now write a simple system to get AI entities to move to supplied target locations automatically. The desired behaviour is that the entity will turn to face the supplied movement target and then move towards it at a constant speed. When it reaches the target it should stop, and it's movement order should be removed.
+我们现在写一个简单的系统来获取AI entitas来自动移动到提供的位置。我们期望实体将会面向移动目标，然后以恒定速度移动。当到达目标时，他将会被停止，移动组件将会被移除。
 
-We will achieve this with an Execute system that runs every frame. We can keep an up to date list of all the **GameEntities** that have a `MoveComponent` using the Group functionality. We'll set this up in the constructor then keep a read-only reference to the group in the system for later use. We can get the list of entities by calling `group.GetEntities()`.
+我们需要用Excute系统在每帧之内都尝试实现它。所以我们需要准备一个时刻更新的**GameEntities**列表，我们需要取出这些entity当中包含`MoveComponent` 的，使用Group functionality是个不错的注意。我们也需要设置在构造函数中，然后在系统中保留只读的组供以后使用，我们可以通过使用 `group.GetEntities()`的方法获取一个组内的所有实体的list。
 
 The `Execute()` method will take every entity with a `PositionComponent` and a `MoveComponent` and adjust it's position by a fixed amount in the direction of its move target. If the entity is within range of the target, the move is considered complete. We use the `MoveCompleteComponent` as a flag to show that the movement was completed by actually reaching a target, to distinguish it from entities that have had their `MoveComponent` removed for other reasons (like to change target or simply to cancel the movement prematurely). We should also change the direction of the entity such that it faces its target. We therefore calculate the angle to the target in this system too.
 
