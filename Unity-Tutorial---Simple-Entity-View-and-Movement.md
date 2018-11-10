@@ -1,22 +1,23 @@
-# Introduction
+# 介绍
 
-This tutorial you will show how to represent game state in Entitas (as components) and how to render that game state using Unity functionality (via systems). You'll also see how to pass Unity user-input into components that other systems can react to and carry out related game logic. Finally you'll implement a very simple AI system that allows entities to carry out movement commands issued by mouse clicks. 
+本教程将向您展示如何使用Entitas表示游戏状态（作为组件）以及如何使用Unity功能（通过系统）呈现该游戏状态。您还将了解如何将Unity用户输入传递到其他系统可以响应的组件并执行相关的游戏逻辑。最后，您将实现一个非常简单的AI系统，允许通过鼠标让实体执行移动命令。
 
-The finished tutorial project can be found [here](https://github.com/FNGgames/Entitas-Simple-Movement-Unity-Example).
+完整的项目可以在[这里](https://github.com/FNGgames/Entitas-Simple-Movement-Unity-Example).找到。
 
-# Prerequisite
+# 条件
 
-If you are brand new to Entitas, you should make sure to go over the [Hello World](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial-Hello-World) tutorial before you attempt this one.
+如果你对entitas还一无所知，我们建议您先去看看 [Hello World](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial-Hello-World)教程。
 
-To start we will need to have a new empty Unity project setup for 2D with the latest version of Entitas installed and configured. If you don't know how to do this then please check out [[this guide|Using-Entitas-with-Unity]] for detailed step-by-step instructions on how to do that before continuing. 
+首先，我们需要为安装和配置最新版Entitas的2D安装新的空项目。如果您不知道如何执行此操作，请查 [[this guide|Using-Entitas-with-Unity]]对entitas进行安装配置。
 
-# Step 1 - Setup Folders
+# Step 1 - 新建文件夹（可选）
 
-Create a new folder called "Game Code" and inside it create two additional folders called "Components" and "Systems". This is where we will store our created components and systems respectively.
+我们建议您新建一个文件夹来存储接下来的内容，这将增进你对于entitas的理解。
+新建一个叫做 "Game Code" 的文件夹，在里面新建两个文件夹，分别取名为"Components" and "Systems". 这是用来储存接下来新建的系统与新建的组件的地方。
 
-# Step 2 - Components
+# Step 2 - 组件
 
-To represent entity position in space we'll need a `PositionComponent` (we're in 2D so we'll use a Vector2 to store the position). We're also going to represent the entity's direction as a degree value, so we'll need a float `DirectionComponent`. 
+为了替代组件在空间中的位置信息，我们需要新建一个脚本 `PositionComponent` (我们只会用到2D，所以使用vector2就足够了).我们同样需要一个实体来表示我们的角度，所以我们还要添加一个 float `DirectionComponent`变量。 
 
 *Components.cs*
 ```csharp
@@ -37,9 +38,9 @@ public class DirectionComponent : IComponent
 }
 ```
 
-We will also want to render our entities to screen. We'll do this with Unity's **SpriteRenderer**, but we will also need a Unity **GameObject** to hold the SpriteRenderer. We'll need two more components, a `ViewComponent` for the GameObject and a `SpriteComponent` which will store the name of the sprite we want to display.
+我们也希望将实体渲染到屏幕上。我们需要用到unity的**SpriteRenderer**,但是我们同样需要用到**GameObject**来存储我们的SpriteRenderer.我们需要两个组件, 一个`ViewComponent`负责gameobject和一个`SpriteComponent`来渲染那些存储了sprite的精灵。
 
-*Components.cs (contd)*
+*Components.cs (续)*
 ```csharp
 [Game]
 public class ViewComponent : IComponent
