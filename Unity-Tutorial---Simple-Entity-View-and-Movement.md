@@ -116,9 +116,12 @@ public class MouseUpComponent : IComponent
 我们需要维持玩家与游戏之间的通行， 我们需要通过一系列的**ReactiveSystems**来弥合代码层与视觉渲染层之间的间隙。 我们需要通过unity的 **SpriteRenderer** 类来渲染我们的组件. 这要求我们生成 **GameObjects** 来储存它，我们来看到下面这个系统:
 
 ## AddViewSystem
+
 AddViewSystem系统用来识别具有“SpriteComponent”但没有关联** GameObject **的实体。因此，我们仅仅对包含`SpriteComponent`且不包含`ViewComponent`的实体做出反应。构建系统时，我们还将创建一个父物体** GameObject **来保存所有子视图。当我们创建一个GameObject时，我们设置它的父节点，然后我们使用Entitas的“EntityLink”功能，在GameObject和它所属的实体之间创建一个链接。
 
 值得一提的是：如果在运行游戏时打开Unity层次结构，您将看到此链接的效果 - GameObject的检查器窗格将在检查器中显示它所代表的实体及其所有组件。
+
+下面是关于这个系统的构建：
 
 *AddViewSystem.cs*
 ```csharp
@@ -160,9 +163,9 @@ public class AddViewSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-## RenderSpriteSystem
+## sprite渲染系统
 
-With the GameObjects in place, we can handle the sprites. This system reacts to the `SpriteComponent` being added, just as the above one does, only this time we filter for only those entities that *have* already had a `ViewComponent` added. If the entity has a `ViewComponent` we know it also has a **GameObject** which we can access and add or replace it's **SpriteRenderer**.
+随着GameObjects的到位，我们现在可以来解决sprites了，这个系统需要对添加了`SpriteComponent`的实体进行反应，就像前面做的一样，只有在这个时候我们过滤器才过滤那些`ViewComponent`包含实体。如果实体拥有`ViewComponent`，我们就知道它同样包含一个 **GameObject** ，我们可以修改或者访问它。
 
 *RenderSpriteSystem.cs*
 ```csharp
@@ -199,9 +202,9 @@ public class RenderSpriteSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-## RenderPositionSystem
+## RenderPositionSystem（渲染位置系统）
 
-Next we want to make sure the position of the **GameObject** is the same as the value of `PositionComponent`. To do this we create a system that reacts to `PositionComponent`. We check in the filter that the entity also has a `ViewComponent`, since we will need to access its GameObject to move it.
+接下来我们希望确认 **GameObject** 的位置与`PositionComponent`的数值相同。要做到这些我们需要创建一个对`PositionComponent`进行反应的系统。我们需要在过滤器中检查实体同样包含`ViewComponent`，我们需要访问它的Gameobject来移动它。
 
 *RenderPositionSystem.cs*
 ```csharp
@@ -234,9 +237,9 @@ public class RenderPositionSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-## RenderDirectionSystem
+## RenderDirectionSystem（方向渲染系统）
 
-Finally we want to rotate the **GameObject** to reflect the value of the `DirectionComponent` of an entity. In this case we react to `DirectionComponent` and filter for `entity.hasView`. The code within the execute block is a simple method of converting degree angles to **Quaternion** rotations which can be applied to Unity GameObject **Transforms**.
+最后我们希望旋转我们的**GameObject**来反应实体`DirectionComponent`的值。在这个案例中我们需要收集 `DirectionComponent`并过滤出符合`entity.hasView`的部分，采用Excute()来在每一帧将它的角度转换成**四元数** 是一个简单旋转它的方法，我们可以将它运用在修改GameOject的**Transforms**上。
 
 *RenderDirectionSystem.cs*
 ```csharp
@@ -274,9 +277,9 @@ public class RenderDirectionSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-## ViewSystems (Feature)
+## ViewSystems (Feature)（feature层的视图系统）
 
-We will now put all of these systems inside a **Feature** for organization. This will give use better visual debugging of the systems in the inspector, and simplify our GameController.
+我们现在需要把所有的系统放入**Feature**组织当中.这会给我们的System更好的工作debug环境在inspertor中，并且简化我们的Gamecontroll。 
 
 *ViewSystems.cs*
 ```csharp
