@@ -375,8 +375,7 @@ public class MovementSystems : Feature
 
 好了，我们的目标是允许使用者用右键创造一个AI代理并用左键让它移动。我们将介绍一种方法，以一种灵活的方式将鼠标输入从unity输入，允许多个系统以不同方式与鼠标输入交互的方法。unity提供了三种不同的鼠标按键(i.e. `GetMouseButtonDown()`, `GetMouseButtonUp()` and `GetMouseButton()`)，对于这些属性，我们有`MouseDownComponent`, `MouseUpComponent`和 `MousePositionComponent`的事件可以调用。我们的目标是输入数据从unity中到我们的component（经过翻译的考证，这个地方只能写componenet 不能写组件），所以我们可以在entitas的系统中使用它。 
 
-我们也需要定义两个 *unique*独特属性的标签组件，分别用于鼠标组件和鼠标右键。当他们被标记成独特属性，我们可以直接从上下文当中取出它。只需要调用`_inputContext.isLeftMouse = true`，我们可以为鼠标左键创建一个唯一的实体。只需要像其他组件那样，我们可以添加或者移除上面的组件。这些实体已经被*unique*标记，所以我们可以通过`_inputcontext.leftMouseEntity` 与 `_inputcontext.rightMouseEntity`访问。
-We have also defined two *unique* flag components, one for left mouse button and one for right mouse button. Since they are marked as unique we can access them directly from the context. By calling `_inputContext.isLeftMouse = true` we can create a unique entity for the left mouse button. Just like any other entity, we can add or remove other component to them. Because they are *unique* we can access these entities using `_inputcontext.leftMouseEntity` and 然后，这两个实体都可以携带三个鼠标组件中的每按下，弹起和鼠标位置。
+我们也需要定义两个 *unique*独特属性的标签组件，分别用于鼠标组件和鼠标右键。当他们被标记成独特属性，我们可以直接从上下文当中取出它。只需要调用`_inputContext.isLeftMouse = true`，我们可以为鼠标左键创建一个唯一的实体。只需要像其他组件那样，我们可以添加或者移除上面的组件。这些实体已经被*unique*标记，所以我们可以通过`_inputcontext.leftMouseEntity` 与 `_inputcontext.rightMouseEntity`访问。然后，这两个实体都可以携带三个鼠标组件中的每按下，弹起和鼠标位置。
 
 ## EmitInputSystem（发射输入系统）
 
