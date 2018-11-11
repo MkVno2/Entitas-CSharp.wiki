@@ -303,11 +303,11 @@ public class ViewSystems : Feature
 
 我们需要用Excute系统在每帧之内都尝试实现它。所以我们需要准备一个时刻更新的**GameEntities**列表，我们需要取出这些entity当中包含`MoveComponent` 的，使用Group functionality是个不错的注意。我们也需要设置在构造函数中，然后在系统中保留只读的组供以后使用，我们可以通过使用 `group.GetEntities()`的方法获取一个组内的所有实体的list。
 
-The `Execute()` method will take every entity with a `PositionComponent` and a `MoveComponent` and adjust it's position by a fixed amount in the direction of its move target. If the entity is within range of the target, the move is considered complete. We use the `MoveCompleteComponent` as a flag to show that the movement was completed by actually reaching a target, to distinguish it from entities that have had their `MoveComponent` removed for other reasons (like to change target or simply to cancel the movement prematurely). We should also change the direction of the entity such that it faces its target. We therefore calculate the angle to the target in this system too.
+`Execute()`的方法将会运行每一个带有`PositionComponent`与 `MoveComponent`的entity并通过一个修复目标方向的值调整他们的位置。如果实体在目标的范围内，移动就算是完成了。我们使用`MoveCompleteComponent`作为一个标签来判断实体是否到达目标，以便将其与其他原因（改变目的地或者取消移动）而过早的改变的实体区分开来。我们也需要修改实体的方向来让他朝向目标。所以我也需要计算朝向目标应该旋转的角度在系统当中。
 
-We will also clean up all the `MoveCompleteComponent`s during the cleanup phase of the system (which runs after every system has finished its execute phase). The cleanup part ensures that `MoveCompleteComponent` only flags entities that have completed their movement within one frame and not ones who finished a long time ago and who are waiting for new movement commands.
+我们同需要清理所有的`MoveCompleteComponent`在我们的clean系统当中（即当所有的excute执行完成之后），清理部分确保`MoveCompleteComponent`仅标记在一帧内完成移动的实体，而不是那些在很久以前完成并且正在等待新移动命令的实体。（呼，好难写）
 
-## MovementSystem
+## 运动系统
 
 *MoveSystem.cs*
 ```csharp
@@ -356,9 +356,9 @@ public class MoveSystem : IExecuteSystem, ICleanupSystem
 }
 ```
 
-## MovementSystems (feature)
+## MovementSystems (feature)（feature层的运动系统）
 
-The feature that holds the above system will be called "MovementSystems":
+保存上述系统的功能称为“MovementSystems”：
 
 *MovementSystems.cs* (feature)
 ```csharp
@@ -373,14 +373,14 @@ public class MovementSystems : Feature
 
 # Step 5 - Input Systems
 
-Our goal is to allow the user to create AI agents with a right mouse click and command them to move using the left mouse click. We're going to introduce a way to push mouse input from unity into Entitas in a flexible way that allows multiple systems to interact with the mouse input in different ways. Unity provides three distinct mouse button states for each button (i.e. `GetMouseButtonDown()`, `GetMouseButtonUp()` and `GetMouseButton()`). We have defined components for each of these events `MouseDownComponent`, `MouseUpComponent`, and `MousePositionComponent`. Our goal is to push data from Unity to our components so we can use them with Entitas systems.
+好了，我们的目标是允许使用者用右键创造一个AI代理并用左键让它移动。我们将介绍一种方法，以一种灵活的方式将鼠标输入从unity输入，允许多个系统以不同方式与鼠标输入交互的方法。unity提供了三种不同的鼠标按键(i.e. `GetMouseButtonDown()`, `GetMouseButtonUp()` and `GetMouseButton()`)，对于这些属性，我们有`MouseDownComponent`, `MouseUpComponent`和 `MousePositionComponent`的事件可以调用。我们的目标是输入数据从unity中到我们的component（经过翻译的考证，这个地方只能写componenet 不能写组件），所以我们可以在entitas的系统中使用它。 
 
-We have also defined two *unique* flag components, one for left mouse button and one for right mouse button. Since they are marked as unique we can access them directly from the context. By calling `_inputContext.isLeftMouse = true` we can create a unique entity for the left mouse button. Just like any other entity, we can add or remove other component to them. Because they are *unique* we can access these entities using `_inputcontext.leftMouseEntity` and `_inputcontext.rightMouseEntity`. Both of these entities can then carry one of each of the three mouse components, up, down and position.
+我们也需要定义两个 *unique*独特属性的标签组件，分别用于鼠标组件和鼠标右键。当他们被标记成独特属性，我们可以直接从上下文当中取出它。只需要调用`_inputContext.isLeftMouse = true`，我们可以为鼠标左键创建一个唯一的实体。只需要像其他组件那样，我们可以添加或者移除上面的组件。这些实体已经被*unique*标记，所以我们可以通过`_inputcontext.leftMouseEntity` 与 `_inputcontext.rightMouseEntity`访问。
+We have also defined two *unique* flag components, one for left mouse button and one for right mouse button. Since they are marked as unique we can access them directly from the context. By calling `_inputContext.isLeftMouse = true` we can create a unique entity for the left mouse button. Just like any other entity, we can add or remove other component to them. Because they are *unique* we can access these entities using `_inputcontext.leftMouseEntity` and 然后，这两个实体都可以携带三个鼠标组件中的每按下，弹起和鼠标位置。
 
+## EmitInputSystem（发射输入系统）
 
-## EmitInputSystem
-
-This is an execute system which polls Unity's `Input` class each frame and replaces components on the unique left and right mouse button entities when the corresponding buttons are pressed. We will use the **Initialize** phase of the system to set up the two unique entities and the **Execute** phase to set their components.
+这是一个每一帧询问 `Input`类的Execute系统，并在其按下相应的按钮时，替换独特的鼠标左键和右键实体上的组件。我们需要使用**Initialize**来设置两个独特的实体并使用**Execute**设置它们的componet。
 
 *EmitInputSystem.cs*
 
@@ -439,11 +439,11 @@ public class EmitInputSystem : IInitializeSystem, IExecuteSystem
 }
 ```
 
-## CreateMoverSystem
+## CreateMoverSystem（创建mover系统）
 
-We'll need some "movers" to carry out the movement. These will be entities that carry the "Mover" flag component, a `PositionComponent`, a `DirectionComponent` and will be displayed on screen with a `SpriteComponent`. The sprite in the complete project is called "Bee". Feel free to replace this with a sprite of your own as you follow along.
+我们需要一个"movers"来完成我们的移动行为。这些将是带有“Mover”标志的component，`PositionComponent`，`DirectionComponent`的实体，并将在屏幕上显示`SpriteComponent`。这个sprite在完整的项目中叫做BEE,随意使用你的sprite替换他吧。
 
-This system will react to the right mouse button being clicked. For this we want the collector to match all of `RightMouseComponent` and `MouseDownComponent`. Remember, these get set in the `EmitInputSystem` when the user presses the right mouse button down.
+这个系统将会对鼠标右键做出反应。在这里我们希望收集器收集`RightMouseComponent` 且包含 `MouseDownComponent`的实体。请不要忘记，这些、当用户按下鼠标右键时，这些设置在`EmitInputSystem`中就会被获取。
 
 *CreateMoverSystem.cs*
 ```csharp
@@ -485,6 +485,7 @@ public class CreateMoverSystem : ReactiveSystem<InputEntity>
 
 ## CommandMoveSystem
 
+我们同时需要分配移动任务给我们的mover。要实现它我们需要对左键按下做出反应，就像我们对右键做的那样。在encute（）我们将选中那些尚未执行移动的mover的组，我们可以通过`GetGroup(GameMatcher.AllOf(GameMatcher.Mover).NoneOf(GameMatcher.Move))`来获取它。这是所有实体中那些包含"Mover"且不包含`MoveComponent`的实体。
 We also need to be able to assign movement orders to our movers. To do this we'll react on left mouse button presses just as we reacted to right mouse button presses above. On execute we'll search the group of Movers who don't already have a movement order. To configure a group in this way we use `GetGroup(GameMatcher.AllOf(GameMatcher.Mover).NoneOf(GameMatcher.Move))`. That is all of the entities that are flagged as "Mover" that do not also have a `MoveComponent` attached.
 
 *CommandMoveSystem.cs*
@@ -527,7 +528,7 @@ public class CommandMoveSystem : ReactiveSystem<InputEntity>
 
 ## InputSystems (feature)
 
-The feature that holds the above two systems will be called "InputSystems":
+在这个脚本当中我们需要在feature层当中添加上面两个系统，来让他们一起工作:
 
 *InputSystems.cs*
 ```csharp
@@ -546,9 +547,9 @@ public class InputSystems : Feature
 
 # Step 6 - Game Controller
 
-Now we need to create the game controller to initialise and activate the game. The concept of the GameController should be familiar to you by now, but if not please re-visit [Hello World](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial-Hello-World) to get a description. Once this script has been saved, create an empty game object in your unity heirarchy and attach this script to it. 
+现在我们需要创建游戏控制器来初始化和激活游戏。 GameController的概念现在应该是您熟悉的，如果你遗漏掉了它，可以去 [Hello World](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial-Hello-World) 看看 。保存此脚本后，在Unity heirarchy中创建一个空的游戏对象并将此脚本附加上去。
 
-You may need to adjust your sprite import settings, and camera settings to get the sprites to look the way you want them to look on screen. By default, the code loads "Bee" sprite from the `Assets/Resources` folder. The finished example project sets the camera's orthographic size to 10 and the background to solid grey. Your sprite should also face vertically up so as to make sure the direction is properly rendered.
+您可能需要调整sprite导入设置和摄像机设置，以使精灵看起来像您希望它们在屏幕上显示的方式。默认情况下，代码从`Assets / Resources`文件夹加载“Bee”sprite。完成的示例项目将相机的正交尺寸设置为10，背景设置为纯灰色。你的sprite也应垂直朝上，以确保正确渲染方向。
 
 *GameController.cs*
 ```csharp
@@ -583,6 +584,6 @@ public class GameController : MonoBehaviour
 }
 ```
 
-# Step 7 - Run the game
+# Step 7 - 运行游戏
 
-Save, compile and run your game from the Unity editor. Right-clicking on the screen should create objects displaying your sprite at the position on the screen which you clicked. Left clicking should send them moving towards the position on the screen which you clicked. Notice their direction updating to aim them towards their target point. When they reach the target position they will stop moving and again become available for movement assignments.
+从Unity编辑器保存，编译和运行游戏。右键单击屏幕应创建在您单击的屏幕上显示sprite的对象。左键单击应该将它们移动到您单击的屏幕上的位置。注意他们的方向更新，以使他们朝向目标点。当它们到达目标位置时，它们将停止移动并再次可用于移动分配。
