@@ -485,7 +485,6 @@ public class CreateMoverSystem : ReactiveSystem<InputEntity>
 ## CommandMoveSystem
 
 我们同时需要分配移动任务给我们的mover。要实现它我们需要对左键按下做出反应，就像我们对右键做的那样。在encute（）我们将选中那些尚未执行移动的mover的组，我们可以通过`GetGroup(GameMatcher.AllOf(GameMatcher.Mover).NoneOf(GameMatcher.Move))`来获取它。这是所有实体中那些包含"Mover"且不包含`MoveComponent`的实体。
-We also need to be able to assign movement orders to our movers. To do this we'll react on left mouse button presses just as we reacted to right mouse button presses above. On execute we'll search the group of Movers who don't already have a movement order. To configure a group in this way we use `GetGroup(GameMatcher.AllOf(GameMatcher.Mover).NoneOf(GameMatcher.Move))`. That is all of the entities that are flagged as "Mover" that do not also have a `MoveComponent` attached.
 
 *CommandMoveSystem.cs*
 ```csharp
