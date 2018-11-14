@@ -41,12 +41,12 @@ Public class GameController:MonoBehaviour {
      }
 
      Void Start(){
-         _systems. Initialize();
+         _systems.Initialize();
      }
 
      Void Update(){
-         _systems.execute();
-         _systems. Clean up ();
+         _systems.Execute();
+         _systems. Cleanup();
      }
 
      Void OnDestroy(){
