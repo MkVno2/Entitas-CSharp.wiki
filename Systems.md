@@ -25,33 +25,33 @@ var systems = new Systems()
 这里我们提供了一个启动脚本应该具有的相关代码：
 
 ```csharp
-使用 Entitas ;
-使用 UnityEngine ;
+Use Entitas ;
+Use UnityEngine ;
 
-公共 类 GameController：MonoBehaviour {
+Public class GameController:MonoBehaviour {
 
-    公共 服务 服务 =  服务。单 ;
+     Public Service Service = Service. Single ;
 
-    系统 _ 系统 ;
+     System _ system ;
 
-    void  Awake（）{
-        var  contexts  =  上下文。sharedInstance ;
-        服务。初始化（上下文，这个）;
-        _systems  =  new  GameSystems（contexts）;
-    }
+     Void Awake(){
+         Var contexts = context. sharedInstance ;
+         service. Initialization (context, this);
+         _systems = new GameSystems(contexts);
+     }
 
-    void  Start（）{
-        _systems。Initialize（）;
-    }
+     Void Start(){
+         _systems. Initialize();
+     }
 
-    void  Update（）{
-        _systems。执行（）;
-        _systems。清理（）;
-    }
+     Void Update(){
+         _systems.execute();
+         _systems. Clean up ();
+     }
 
-    void  OnDestroy（）{
-        _systems。TearDown（）;
-    }
+     Void OnDestroy(){
+         _systems.TearDown();
+     }
 }
 ```
 # 初始化系统(InitializeSystem)
