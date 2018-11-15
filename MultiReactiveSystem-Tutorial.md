@@ -6,7 +6,7 @@ Entitas版本0.42引入了一个要求很高的新功能 - 能够使用单个反
 
 阅读这篇教程的前提是您知道如何创建GameController以实际运行您创建的系统。如果您对此不熟悉，请再看一下 [Hello World!](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial-Hello-World) or [Simple View and Movement](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement) 等教程
 
-# 简单的多个删除系统交互
+# 简单的多重删除系统
 我们将介绍的第一个示例是DestroySystem，它可以在我们所有的三种系统中运行。第一步我们需要一个component定义在其他的上下文当中。这是一个简单的component标签，如果如果缺少Ui的相关上下文，则可以通过Entitas首选项添加Ui上下文。
 
 *Components.cs*
@@ -19,11 +19,11 @@ public class DestroyedComponent : IComponent
 {
 }
 ```
-The first step when creating the multi-reactive system is to define an interface that allows us to call the generated methods without knowing which context the entity has come from. The Entitas code generator will find all components with multiple context tags and generate an interface for each. From our component above, the generator will create an `IDestroyedEntity` interface. Classes which implement `IDestroyedEntity` must have the `.isDestroyed` property. 
+创建多重反应系统的第一步是定义一个接口，允许我们调用生成的方法，而无需知道实体来自哪个上下文。Entitas代码生成器将查找具有多个上下文标记的所有组件，并为每个组件生成一个接口。从上面的组件中，生成器将创建一个`IDestroyedEntity`接口。实现`IDestroyedEntity`的类必须具有`.isDestroyed`属性。
 
-From here we can define an interface that says "I'm an Entity, I can have a DestroyedComponent". The multi-reactive system operates on this interface rather than on the GameEntity, UiEntity or InputEntity directly.
+从这里我们可以定义一个界面，上面写着“我是一个实体，我可以拥有一个DestroyedComponent”多重反应系统在此接口上运行，而不是直接在GameEntity，UiEntity或InputEntity上运行。
 
-Once this interface is defined we need to tell the compiler that all of our different, context-specific entities will implement this interface. They can then be safely fed into the system.
+一旦定义了这个接口，我们需要告诉编译器我们所有不同的，特定于上下文的实体都将实现这个接口。然后可以将它们安全地送入系统。
 
 *MultiDestroySystem.cs*
 ```csharp
@@ -73,13 +73,13 @@ public class MultiDestroySystem : MultiReactiveSystem<IDestroyableEntity, Contex
     }
 }
 ```
-Now run your game and find the context observers in your unity hierarchy (under DontDestroyOnLoad). Find a context, create an entity, then add the Destroyed component to it. Observe the message in the console. Try this with each of your contexts. Now you have one Destroy System to rule them all! 
+现在运行你的游戏并在你的unity hierarchy中找到上下文观察者（在DontDestroyOnLoad下）。查找上下文，创建实体，然后将Destroyed组件添加到其中。观察控制台中的消息。在每个上下文中尝试这些操作，现在你有一个全方位控制的销毁系统来统治它们！
 
-# MultiDestroySystem with View
+# MultiDestroySystem with View(渲染中的多重系统)
 
-It is common for entity destruction to require destruction of a View GameObject in unity. To show this use case, we will also define a simple 'ViewComponent'. For more information on views in entitas, see the [Simple View and Movement Tutorial](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement). Once *components.cs* is saved, return to Unity, compile and generate (ctrl-shift-G).
+实体破坏通常需要统一销毁View GameObject。为了展示这个用例，我们还将定义一个简单的'ViewComponent'。有关权利中的视图的更多信息，请参阅 [Simple View and Movement Tutorial](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement). 一旦 *components.cs* 保存,你就需要返回untiy,生成新的代码 (ctrl-shift-G).
 
-*Components.cs (contd.)*
+*Components.cs (接上)*
 ```csharp
 [Game, Input, Ui]
 public class ViewComponent : IComponent 
@@ -88,7 +88,7 @@ public class ViewComponent : IComponent
 }
 ```
 
-To perform operations on the Views we need our `IDestroyableEntity` interface to implement `IViewEntity` as well as `IDestroyedEntity`. `IView` entities implement the properties `hasView` and `view`, and the "Add", "Remove" and "Replace" methods we use to manipulate it. We will add this to the interface definition. 
+要对Views执行操作，我们需要`IDestroyableEntity`接口来实现`IViewEntity`以及`IDestroyedEntity`。 `IView`实体实现了属性`hasView`和`view`，以及我们用来操作它的“Add”，“Remove”和“Replace”方法。我们将其添加到接口定义中。
 
 *MultiDestroySystem.cs*
 ```csharp
@@ -143,15 +143,17 @@ public class MultiDestroySystem : MultiReactiveSystem<IDestroyableEntity , Conte
     }
 }
 ```
-This example shows you how to write interfaces to allow you to access multiple components from within multi-reactive systems. Please note that these components must be defined on the same contexts for you to use them in multi-systems. If we only defined the View component in [Game] and [Ui] for example, `InputEntity` would not be able to implement `IViewEntity` because it would not implement the generated methods associated with the view component.
+此示例显示如何编写接口以允许您从多个响应系统中访问多个组件。但是请注意，必须在相同的上下文中定义这些组件才能在多系统中使用它们。比方说我们仅在[Game]和[Ui]中定义了View组件，那么`InputEntity`将无法实现`IViewEntity`，因为它不会实现与视图组件关联的生成方法。
 
-# Performing context-specific actions in multi-reactive systems
 
-Sometimes we must use a specific context in a system - if we need to access a method from it, or to pass a reference of it to another object. When adding a ViewComponent to an entity in Unity for example, it is common to use the EntityLink functionality by calling `gameObject.Link(entity, context)`. In our above examples we do not have a handy reference to the specific context for each entity that enters the system, so we cannot pass it to the link method. Entities do however, carry a `contextInfo` field that we can use to find the context it belongs to.
+# Performing context-specific actions in multi-reactive systems（在多反应系统中执行特定于上下文的操作）
 
+有时我们必须在系统中使用特定的上下文 - 如果我们需要从中访问一个方法，或者将它的引用传递给另一个对象。例如，在向Unity中的实体添加ViewComponent时，通常通过调用`gameObject.Link（entity，context）`来使用EntityLink功能。在上面的示例中，我们没有方便地引用进入系统的每个实体的特定上下文，因此我们无法将其传递给link方法。然而，实体带有一个`contextInfo`字段，我们可以用它来查找它所属的上下文。
+
+通过使用扩展方法，我们可以使用其名称，编写检索上下文引用的功能，我们可以在多反应系统中使用这种扩展来获得对每个实体的“IContext”的引用。请注意，`IContext`并没有实现每个单独上下文所做的所有方法，我们需要在下面的系统中调用其链接的方法。
 Through the use of extention methods, it is possible to write functionality to retrieve the context reference using its name. We can use this extention in the multi-reactive systems to get references to the `IContext` for each entity. Note that `IContext` does not implement all the methods that each individual context does, but it is sufficient to pass to the link method which we will need to call in the system below.
 
-Here is a static class that stores a map from the string name of a context to its `IContext` reference. The dictionary is filled in lazily (i.e. when it is first required). The extention method for the `Contexts` class returns the `IContext` associated with the passed name.
+这是一个静态类，它将上下文的字符串名称中的映射存储到其“IContext”引用中。字典被懒惰地填充（首次需要时？）。 `Contexts`类的扩展方法返回与传递的名称相关联的`IContext`。
 
 *ContextExtentions.cs*
 ```csharp
@@ -178,7 +180,8 @@ public static class ContextExtentions
 }
 ```
 
-For this example we will use need one more Component. A simple flag that indicates we want to add a view to an entity. 
+在这个例子里我们是多个component，一个简单的标签用于表示我们希望添加一个视图到这个实体上。
+ 
 
 *Components.cs (contd.)*
 ```csharp
@@ -187,7 +190,7 @@ public class AssignViewComponent : IComponent
 {
 }
 ```
-Now we can write a MultiReactiveSystem for adding views to entities across any context. As in the [Simple View and Movement](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement) tutorial, we will create parent GameObjects to store the views for organisation within the unity hierarchy. We can use a dictionary to find the appropriate parent for each view.
+现在我们可以编写一个MultiReactiveSystem来为任何上下文中的实体添加视图，就像我们在 [Simple View and Movement](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement)中做的那样，我们将创建父GameObjects来存储统一层次结构中的组织视图。我们可以使用字典为每个视图找到合适的父级。 
 
 *MultiAddViewSystem.cs*
 ```csharp
@@ -249,7 +252,7 @@ public class MultiAddViewSystem: MultiReactiveSystem<IViewableEntity, Contexts>
     }
 }
 ```
-Here we are using the context name to access two dictionaries, one to provide a reference to `IContext` that we can pass to the entity link method, the other to find the correct view container to set as the parent of our new view GameObject.
+这里我们使用上下文名称来访问两个字典，一个用于提供我们可以传递给实体链接方法的`IContext`的引用，另一个用于查找正确的视图容器以设置为我们的新视图GameObject的父级。
 
-# Conclusion
-Multi-reactive systems help eliminate the need for many separate systems with exactly the same code in each. Without them we would need a GameDestroySystem, a UiDestroySystem and an InputDestroySystem - each of which would run exactly the same code inside, but with different context-specific types (GameMatcher, GameContext, GameEntity etc). Thus MultiReactiveSystems help you to [DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) out your Entitas code base.
+# 结论
+多反应系统有助于消除对许多独立系统的需求，每个系统中的代码完全相同。如果没有它们，我们需要一个GameDestroySystem，一个UiDestroySystem和一个InputDestroySystem - 每个都可以运行完全相同的代码，但具有不同的特定于上下文的类型(GameMatcher, GameContext, GameEntity etc).MultiReactiveSystems可以帮助您 [深化(https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) 你的代码库。
