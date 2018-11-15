@@ -1,13 +1,13 @@
-# Introduction
-Entitas version 0.42 introduced a much-requested new feature - the ability to have a single reactive system that operated on entities from several contexts simultaneously. This is extremely useful for boiler-plate systems that are needed for every part of your game. A system for destroying entities for example, is useful in every context. View systems are also often very generic, and useful in mutliple contexts. This tutorial will guide you through the process of implementing your first MultiReactiveSystem.
+# 前言
+Entitas版本0.42引入了一个要求很高的新功能 - 能够使用单个反应系统同时对来自多个环境的实体进行操作。这对于游戏的每个部分都需要的反应系统非常有用。例如，用于销毁实体的系统在每个上下文中都是有用的。查看系统通常也非常通用，并且在多个上下文中很有用。本教程将指导您完成第一个MultiReactiveSystem的实现过程。
 
-# First Steps
-Create a new unity project and add the entitas library to your assets folder. Use entitas preferences to set up a folder for generated code, and define three contexts (Game, Input, Ui). Hit generate to create the base `Contexts` and `Feature` classes and the individual context files for Game, Input and Ui. If you are unsure about initial Entitas setup, please refer to the earlier [Hello World! Tutorial](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial-Hello-World).
+# 第一步
+创建一个新的untiy项目，安装Entitas库。使用Entitas偏好设置一个文件夹来存放生成的代码，并定义三个上下文(Game, Input, Ui)。点击**generate**可以生成基于Context类与feature类或者独立的Game, Input 与 Ui的上下文。如果你不知道如何设置，也不知道这意味着什么。请参考早期的教材 [Hello World! Tutorial](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial-Hello-World).
 
-This tutorial assumes you know how to create a GameController to actually run the systems you create. If you are unfamiliar with this take another look at the [Hello World!](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial-Hello-World) or [Simple View and Movement](https://github.com/sschmid/Entitas-CSharp/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement) tutorials
+阅读这篇教程的前提是您知道如何创建GameController以实际运行您创建的系统。如果您对此不熟悉，请再看一下 [Hello World!](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial-Hello-World) or [Simple View and Movement](https://github.com/OneYoungMean/Entitas-CSharp-OYM/wiki/Unity-Tutorial---Simple-Entity-View-and-Movement) 等教程
 
-# Simple MultiDestroySystem
-The first example we will cover will be a DestroySystem that operates over all three of our contexts. First we need a component defined in each of the contexts. This is a simple flag component. If the UiAttribute is missing, you can add the Ui context through the Entitas preferences.
+# 简单的多个删除系统交互
+我们将介绍的第一个示例是DestroySystem，它可以在我们所有的三种系统中运行。第一步我们需要一个component定义在其他的上下文当中。这是一个简单的component标签，如果如果缺少Ui的相关上下文，则可以通过Entitas首选项添加Ui上下文。
 
 *Components.cs*
 ```csharp
