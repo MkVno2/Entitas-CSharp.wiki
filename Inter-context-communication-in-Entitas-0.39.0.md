@@ -1,22 +1,22 @@
 # Inter-context communication in Entitas 0.39.0
-Caveat: It should be noted that this example was derived for a network game where inputs are transmitted via the server.
+警告：应该注意的是，这个例子是为网络游戏派生的，其中输入是通过服务器传输的。
 
-What we want is to be able to have some thing happen on one players input context that propagates across the network to effect the game context of other players, and their own. A simple button clicking process is detailed below, where a button widget transmits a user action into the entitas systems and behaviours. 
+我们想要的是能够在一个玩家输入上下文中发生一些事情，这些上下文在网络中传播以影响其他玩家和他们自己的游戏上下文。下面详细介绍了一个简单的按钮点击过程，其中按钮小部件将用户操作传输到权利系统和行为中。
 
-For sake of brevity, the networking code is ommitted. If this were a single player game only, a simpler method could be derived. An interesting feature of Entitas for networked games is that it allows deterministic creation of entities meaning each player has the same presentation, requiring only transmission of inputs across the network to keep the system in step.
+为简洁起见，省略了网络代码。如果这只是一个单人游戏，可以推导出一种更简单的方法。 Entitas对于网络游戏的一个有趣特性是它允许确定性地创建实体，这意味着每个玩家具有相同的呈现，仅需要通过网络传输输入以使系统保持步调。
 
-In this example we have two contexts:
+在这个例子当中我们有两个实体:
 + Game
 + Input
 
-The overall process is:
-+ User click a button in the local game world
-+ GameObject handles click event, send the event across the network that generates an entity locally
-+ New entity triggers reactive system behaviours via collectors
-+ Input is translated into game entity
+整个过程分为:
++ 用户在本地按下按钮
++ GameObject 捕捉到点击的信息，通过网络发送事件，在本地生成实体，然后在另外一个地方生成实体
++ 新实体通过收集器触发反应系统行为
++ 输入被翻译成游戏实体
 
 ## Components
-So we need a Component that handles a click action on a button.
+因此，我们需要一个处理按钮上的单击操作的Component。
 
 ```csharp
 using Entitas;
@@ -26,7 +26,7 @@ public sealed class ClickComponent : IComponent {
 }
 ```
 
-As we want to only access a single entity on each player, we have an indexed Input id and Game name:
+因此，我们需要一个处理按钮上的单击操作的Component。
 ```csharp
 using Entitas;
 using Entitas.CodeGenerator.Api;
@@ -53,8 +53,8 @@ public sealed class ButtonStateComponent : IComponent{
 }
 ```
 
-## Auto-generated Context Extensions
-Because we are using discrete indexed entities via the [EntityIndex] tag, the code generator creates some methods for finding all those entites:
+## Auto-generated Context Extensions（自动生成的上下文扩展）
+因为我们通过[EntityIndex]标签使用离散索引实体，所以代码生成器会创建一些方法来查找所有这些实体：
 
 ```csharp
 using System.Collections.Generic;
@@ -71,16 +71,16 @@ public static class ContextsExtensions {
 ```
 
 ## Unity GameObjects
-So now we have a set of generated components, we need to trigger them. If we have a MonoBehaviour attached to an entity that can handle a standard mouse input from Unity in the following fashion ([see View components and systems in action in the Match-One example project](https://github.com/sschmid/Match-One))
+所以现在我们有一组生成的组件，我们需要触发它们。如果我们将一个MonoBehavi附加到一个实体上，该实体可以通过以下方式处理来自Unity的标准鼠标输入（请参阅查看中的组件和系统） [Match-One example project](https://github.com/OneYoungMean/Match-One))
 
-This is a event to that passes a component as the argument:
+这是一个将组件作为参数传递的事件:
 
 ```csharp
 using UnityEngine.Events;
 public class ClickEvent : UnityEvent<ButtonWidget> { }
 ```
 
-This is the widget that can be configured in the Unity Editor, that should be on the entities view game object.
+这是可以在Unity Editor中配置的小部件，它应该位于实体视图游戏对象上.
 
 ```csharp
 using Entitas.Unity;
@@ -154,8 +154,8 @@ public class ButtonWidget : MonoBehaviour, IClickable
     }
 }
 ```
+现在我们有一个可以在本地处理输入的游戏对象，我们需要通过网络传输它并在所有玩家上创建新实体。所以让我们想象一下，这里的HandleClick方法是在每个玩家本地系统上发生的一些花哨的网络代码，就像通过魔法一样。
 
-Now we have a game object that can handle input locally, we need to transmit this over the network and create new entities on all the players. So lets imagine that the HandleClick method here is some fancy network code that happens on each players local system, as if by magic.
 ```csharp
 public class NetworkPlayer : NetworkBehavior{
     // This happens locally for each player!
@@ -169,7 +169,7 @@ public class NetworkPlayer : NetworkBehavior{
 ```
 
 ## Input Context Systems
-Then somewhere in your features you will have a system that reacts to input entities that have click components:
+然后在您的功能中的某个位置，您将拥有一个系统，该系统会对具有单击组件的输入实体做出反应：
 ```csharp
 using System.Collections.Generic;
 using Entitas;
@@ -211,7 +211,7 @@ public sealed class AddClickSystem : ReactiveSystem<InputEntity>
 }
 ```
 
-This system is to tidy up any inputs after they have been issued:
+该系统在发出任何输入后进行整理:
 ```csharp
 using System.Collections.Generic;
 using Entitas;
@@ -244,7 +244,9 @@ public sealed class RemoveClickSystem : ReactiveSystem<InputEntity> {
 ```
 
 ## Game Context Systems
-Now that a entity has been changed in the game context, a system can react to the change. In this network example the input is decoupled from the game state so that the local system is responsible for changing the view and state of the object.
+现在，在游戏上下文中已经更改了实体，系统可以对更改做出反应。
+在此网络示例中，输入与游戏状态分离，以便本地系统负责更改对象的视图和状态。
+
 ```csharp
 using System;
 using System.Collections.Generic;
@@ -279,4 +281,4 @@ public sealed class ButtonSystem : ReactiveSystem<GameEntity>
 }
 ```
 
-Your button should change colour now.
+你的按钮现在应该改变颜色。
