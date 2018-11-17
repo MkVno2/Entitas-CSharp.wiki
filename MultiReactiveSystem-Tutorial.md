@@ -254,4 +254,4 @@ public class MultiAddViewSystem: MultiReactiveSystem<IViewableEntity, Contexts>
 这里我们使用上下文名称来访问两个字典，一个用于提供我们可以传递给实体链接方法的`IContext`的引用，另一个用于查找正确的视图容器以设置为我们的新视图GameObject的父级。
 
 # 结论
-多反应系统有助于消除对许多独立系统的需求，每个系统中的代码完全相同。如果没有它们，我们需要一个GameDestroySystem，一个UiDestroySystem和一个InputDestroySystem - 每个都可以运行完全相同的代码，但具有不同的特定于上下文的类型(GameMatcher, GameContext, GameEntity etc).MultiReactiveSystems可以帮助您 [深化(https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) 你的代码库。
+多反应系统有助于消除对许多独立系统的需求，每个系统中的代码完全相同。如果没有它们，我们需要一个GameDestroySystem，一个UiDestroySystem和一个InputDestroySystem - 每个都可以运行完全相同的代码，但具有不同的特定于上下文的类型(GameMatcher, GameContext, GameEntity etc).MultiReactiveSystems可以帮助您 [深化](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) 你的代码库。
