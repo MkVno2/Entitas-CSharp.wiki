@@ -154,6 +154,8 @@ public class MultiDestroySystem : MultiReactiveSystem<IDestroyableEntity , Conte
 
 这是一个静态类，它将上下文的字符串名称中的映射存储到其“IContext”引用中。字典被懒惰地填充（首次需要时？）。 `Contexts`类的扩展方法返回与传递的名称相关联的`IContext`。
 
+关于link（）的补充：这段代码的作用就是把gameobject与entity内在的联系起来，如果你在sence中选中你的gameobject，这段代码会帮你在hierarchy中给出相对应的entity，这是Debug过程中必不可少的一部分。同时还有很多其他的内在联系，作者的建议是，如果你试图addview一个go，一定不要忘了给他一个link。
+
 *ContextExtentions.cs*
 ```csharp
 using System.Collections.Generic;
