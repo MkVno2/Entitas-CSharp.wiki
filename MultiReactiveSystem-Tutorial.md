@@ -151,7 +151,6 @@ public class MultiDestroySystem : MultiReactiveSystem<IDestroyableEntity , Conte
 有时我们必须在系统中使用特定的上下文 - 如果我们需要从中访问一个方法，或者将它的引用传递给另一个对象。例如，在向Unity中的实体添加ViewComponent时，通常通过调用`gameObject.Link（entity，context）`来使用EntityLink功能。在上面的示例中，我们没有方便地引用进入系统的每个实体的特定上下文，因此我们无法将其传递给link方法。然而，实体带有一个`contextInfo`字段，我们可以用它来查找它所属的上下文。
 
 通过使用扩展方法，我们可以使用其名称，编写检索上下文引用的功能，我们可以在多反应系统中使用这种扩展来获得对每个实体的“IContext”的引用。请注意，`IContext`并没有实现每个单独上下文所做的所有方法，我们需要在下面的系统中调用其链接的方法。
-Through the use of extention methods, it is possible to write functionality to retrieve the context reference using its name. We can use this extention in the multi-reactive systems to get references to the `IContext` for each entity. Note that `IContext` does not implement all the methods that each individual context does, but it is sufficient to pass to the link method which we will need to call in the system below.
 
 这是一个静态类，它将上下文的字符串名称中的映射存储到其“IContext”引用中。字典被懒惰地填充（首次需要时？）。 `Contexts`类的扩展方法返回与传递的名称相关联的`IContext`。
 
