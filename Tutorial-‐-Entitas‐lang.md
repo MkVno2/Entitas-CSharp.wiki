@@ -1,26 +1,26 @@
 # Introduction
-This tutorial will give a brief introduction on how to use Entitas-lang with Entitas. In this tutorial I will use a small example of creating a simple combat system where a player can attack enemies in the game by pressing the space bar.
+本教程将简要介绍如何将Entitas-lang与Entitas一起使用。在本教程中，我将使用一个小例子来创建一个简单的战斗系统，玩家可以通过按空格键来攻击游戏中的敌人。
 
 ## Why use Entitas-lang?
-An advantage of using Entitas-lang is that it allows you get rid of many of the redundancies of writing the same code over and over when creating new components and systems in Entitas. That means you have to write less code to get the same amount of work done and it will automatically generate new files each time new components and systems are added. 
+使用Entitas-lang的一个优点是，它允许您在Entitas中创建新组件和系统时，一遍又一遍地消除编写相​​同代码的许多冗余。这意味着您必须编写更少的代码来完成相同的工作量，并且每次添加新的组件和系统时它都会自动生成新文件。
 
-Another advantage is that, it allows you to generate new files even though you get compile errors. Without Entitas-lang, the "Entitas"-menu in Unity will disappear, thus making you unable to generate new files (which is the only way to generate files if you do not use Entitas-lang).
+另一个优点是，它允许您生成新文件，即使您遇到编译错误。如果没有Entitas-lang，Unity中的“Entitas”菜单将会消失，从而使您无法生成新文件(如果您不使用Entitas-lang，这是生成文件的唯一方法).
 
-Once you get used to the syntax of Entitas-lang, it becomes very easy to create new components and systems and thereby add new features to your games.
+一旦习惯了Entitas-lang的语法，就可以很容易地创建新的组件和系统，从而为游戏添加新功能.
 
 # Step 1 - Install Entitas-lang
-Before installing Entitas-lang you need to have Entitas installed. Follow the [[Quick Start|Quick-Start]] guide to learn how to download and install Entitas if you haven't already.
+首先你得安装一个Entitas，这里我就不重复叙述了。
+其次，你可以使用两种方法可以使用Entitas-lang;使用Visual Studio Code或Eclipse。请注意，Visual Studio代码有一些限制（例如不支持多个.entitas文件）。但是，它确实支持自动完成，这在开始学习Entitas-lang时可以提供很多帮助。在本教程中，我将使用Visual Studio Code。
 
-There are two ways to use Entitas-lang; with Visual Studio Code, or with Eclipse. Note that the Visual Studio Code has a few limitations (such as not supporting more than one .entitas file). However, it does support autocompletion, which can help a lot when starting out learning Entitas-lang. In this tutorial i will be using Visual Studio Code.
+## 1. 使用 Visual Studio Code
+1. 下载 [**Visual Studio Code**](http://code.visualstudio.com/download).（注意不是visual studio！）
+2. 确保您的计算机上安装了 [Java 1.8](https://www.java.com/en/download/help/download_options.xml)
+3. 下载 [**Entitas Extension**](https://pan.baidu.com/s/1qh8oZ1oQHAPzefBwgnOorQ).（度盘炸掉发issue补档）
+4. 打开VS Code的命令提示符 (Ctrl+Shift+P)输入 "install from VSIX" 然后在弹出的对话框中选择vsix文件。
+5. File > Open Folder... > Go to your Unity project folder > Select the Assets folder
+// 文件 > 打开文件夹... > 你的 Unity project 文件夹>  Assets 文件夹
 
-## 1. Using Visual Studio Code
-1. Download [**Visual Studio Code**](http://code.visualstudio.com/download).
-1. Download the [**Entitas Extension**](https://pan.baidu.com/s/1qh8oZ1oQHAPzefBwgnOorQ).（度盘搬运，炸掉发issue补档）
-1. Open the command line in VS Code (Ctrl+Shift+P) and enter the following command: "install from VSIX" Then locate and select the downloaded extension file.
-1. Make sure you have Java 1.8 Runtime installed on your machine. (execute `java -version` in console) If it is not installed please visit the [Java website](https://www.java.com/en/download/help/download_options.xml) for more information on how to install it
-1. File > Open Folder... > Go to your Unity project folder > Select the Assets folder
-
-## 2. Using Eclipse
+## 2. Using Eclipse(有需要的自己看一下，OYM用的vscode)
 1. Download the latest version of [**Eclipse**](http://www.eclipse.org/downloads/).
 1. Download [**Xtext**](https://www.eclipse.org/Xtext/).
 
