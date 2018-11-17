@@ -232,7 +232,7 @@ public class MultiAddViewSystem: MultiReactiveSystem<IViewableEntity, Contexts>
         };
     }
 
-    protected override bool Filter(IViewableEntityentity)
+    protected override bool Filter(IViewableEntity entity)
     {
         return entity.isAssignView && !entity.hasView;
     }
