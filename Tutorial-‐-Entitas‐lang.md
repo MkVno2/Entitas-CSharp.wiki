@@ -10,7 +10,7 @@
 
 # Step 1 - Install Entitas-lang
 首先你得安装一个Entitas，这里我就不重复叙述了。
-其次，你可以使用两种方法可以使用Entitas-lang;使用Visual Studio Code或Eclipse。请注意，Visual Studio代码有一些限制（例如不支持多个.entitas文件）。但是，它确实支持自动完成，这在开始学习Entitas-lang时可以提供很多帮助。在本教程中，我将使用Visual Studio Code。
+其次，你可以使用两种方法可以使用Entitas-lang;使用Visual Studio Code或Eclipse。请注意，Visual Studio Code有一些限制（例如不支持多个.entitas文件）。但是，它确实支持自动完成，这在开始学习Entitas-lang时可以提供很多帮助。在本教程中，我将使用Visual Studio Code。
 
 ## 1. 使用 Visual Studio Code
 1. 下载 [**Visual Studio Code**](http://code.visualstudio.com/download).（注意不是visual studio！）
@@ -35,23 +35,23 @@ Install the eclipse plugin from the update site by following this step-by-step g
 
 Alternatively you can download the plugin as a [zip file](http://bomzhi.de/entitas_lang/plugins.zip) if you want to add it to eclipse manually.
 
-## Project structure
-After you have installed Entitas your project structure should look like this:
+## Project structure（项目结构）
+在你安装玩Entitas之后。你的项目应该看起来像是这个样子：
 
 ![](http://imgur.com/JMMV7Kh.png)
 
-Create one additional folder called "Sources". This is where we will create the systems that manipulate the entities in the game. Create a new file called "compAndSys.entitas" (important that it is .entitas). This file will contain all the components and systems that Entitas-lang will generate.
+新建一个 "Sources"文件夹. 这是你创建操纵游戏实体的体统的地方，在这里创建一个叫做"compAndSys.entitas" (记住结尾一定要是.entitas，这很重要)，这个文件将会包含所有的component与系统那些Entitas-lang将会生成的。
 
-The final project structure should look like this:
+最后项目结构看起来是这个样子的:
 
 ![](http://imgur.com/J45JcQY.png)
 
-# Step 2 - Setting Entitas-lang to C#
-In order for Entitas-lang to generate files in C# write the following code at the top in "compAndSys.entitas":
+# Step 2 - Setting Entitas-lang to C#（设置Entitas-lang转换为C#）
+为了让Entitas-lang在C＃中生成文件，请在"compAndSys.entitas"第一行写上:
 
 `target entitas_csharp`
 
-After doing this, you can see Entitas-lang has created a folder called "src-gen". This is where all generated files will be placed.
+执行此操作后，您可以看到Entitas-lang创建了一个名为“src-gen”的文件夹。这是放置所有生成的文件的位置。
 
 # Step 3 - Generating contexts
 In this tutorial there will only be two contexts - a game and input context. The game context will have all core logic, and the input context will be for all inputs from the user (in this case, pressing the space bar on the keyboard).
