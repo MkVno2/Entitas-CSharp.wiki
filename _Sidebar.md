@@ -1,6 +1,6 @@
 ### Main
 
-- [[home|home]]
+- [[Home|Home]]
 - [[Showcase|Made-With-Entitas]]
 - [[Installation|Unity-Installation-Guide]]
 - [[Tutorials|Tutorials]]
