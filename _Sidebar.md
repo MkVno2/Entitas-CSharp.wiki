@@ -1,6 +1,6 @@
 ### Main
 
-- [[家|家]]
+- [[home|home]]
 - [[Showcase|Made-With-Entitas]]
 - [[Installation|Unity-Installation-Guide]]
 - [[Tutorials|Tutorials]]
