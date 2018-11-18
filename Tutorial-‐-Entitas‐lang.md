@@ -127,13 +127,15 @@ ___
 
     comp Enemy
 
-Additionally "(unique)" has been added to specify that there is only one player in the whole game.
+此外，还添加了"(unique)"来指定整个游戏中只有一个玩家。
 
-It should be noted that so far, we have not yet specified the context of the components. That is because of the default context we set earlier. In the input component we will have to write the context explicitly using the "in" keyword. The following code demonstrates this:
+
+(简体)
+应该指出的是，到目前为止，我们尚未指定组件的上下文。那是因为我们之前设置的默认上下文。在输入组件中，我们必须使用“in”关键字显式编写上下文。以下代码演示了这一点：
 
     comp SpacebarInput in Input
 
-The full code in "compAndSys.entitas" looks like this:
+现在你的 "compAndSys.entitas"看起来应该是这样子的:
 
     target entitas_csharp
 
@@ -148,27 +150,30 @@ The full code in "compAndSys.entitas" looks like this:
     comp Enemy
     comp SpacebarInput in Input
 
-If you look inside the "src-gen" you can see all the components that Entitas-lang has generated:
+如果你顺手打开了"src-gen"文件夹，你会看到所有你所希望的组件此刻已经被Entitas-lang生成了:
 
 ![](http://imgur.com/4imTqtz.png)
 
-# Step 5 - Generating systems
-Before we are able to use the components that was just generated, we need to generate a system. In this game, there will be four systems in total:
+# Step 5 - Generating systems（生成组件）
+在我们可以开始使用刚刚生成的component之前，我们需要生成一个系统，在这里我们需要四个系统来支持：
+
 * SpawnSystem (initialize system)
-* InputSystem (execute and cleanup system - to gather inputs from the keyboard)
-* ProcessSpacebarInputSystem (reactive system - to deal damage to all enemies)
-* PrintHealthSystem (reactive system - to print the health of the entities)
+* InputSystem (execute and cleanup system - to gather inputs from the keyboard)（键盘输入系统：execute and cleanup system）
+* ProcessSpacebarInputSystem (reactive system - 处理所有有关于实体的伤害)
+* PrintHealthSystem (reactive system - 把生命值传递给entitas
 
 ## SpawnSystem (initialize system)
-We will use an initialize system to create the player and enemies in the game. The following code does that:
+()
+我们将使用初始化系统来创建游戏中的玩家和敌人。以下代码执行此操作:
 
     sys SpawnSystem (init)
         access:
             _gameContext : Game
 
-To generate systems you use the "sys" keyword. When dealing with an initialize system you have to specify it after the name of the system. This is shown above with "(init)". Another keyword "access" was introduced. This allows us to access the context in which we will create the player and enemy entities. "_gameContext" is the name of the field that will be generated in C#, and "Game" is the context.
+为了生成系统，我们需要使用关键词“sys”，当我们处理一个初始化系统，我们需要指定它才能给他命名。这在上面用“（init）”显示。另一个关键词“访问”被引入了。这允许我们访问我们将创建玩家和敌方实体的上下文。 “_gameContext”是将在C＃中生成的字段的名称，“Game”是上下文。
 
-The above code generates a class called "AbstractSpawnSystem" which we will inherit from, when creating the spawn system. The following C# code snippet shows this:
+
+上面的代码生成了一个名为“AbstractSpawnSystem”的类，我们将在创建spawn系统时继承它。以下C＃代码段显示了这一点：
 
     public class SpawnSystem : AbstractSpawnSystem
     {
@@ -201,20 +206,19 @@ The above code generates a class called "AbstractSpawnSystem" which we will inhe
         }
     }
 
-In the above code, I showed how you use the context accessor, "_gameContext", we created. The context field is used to create the player and enemy entities.
+在上面的代码中，我展示了如何使用我们创建的上下文访问器“_gameContext”。上下文字段用于创建玩家和敌方实体。
+## InputSystem (execute and cleanup system)（输入系统）
 
-## InputSystem (execute and cleanup system)
-When using Entitas with Unity, it is in general, a good practice to sync all external logic to Entitas. This means, if you have input from Unity, you should make components and systems that can manipulate that input. This could for example be: collisions from Unity's collision system, creating a gameobject in Unity and or keyboard and mouse inputs. 
+将Entitas与Unity一起使用时，通常将所有外部逻辑同步到Entitas是一种很好的做法。这意味着，如果您有来自Unity的输入，您应该制作可以操作该输入的组件和系统。例如，这可能是：来自Unity的碰撞系统的碰撞，在Unity中创建游戏对象和/或键盘和鼠标输入。
 
-Here i will show how to sync keyboard inputs to Entitas, so that it can be used fluently by the different systems in our game. The following code shows how to create the input system:
+在这里，我将展示如何将键盘输入同步到Entitas，以便它可以被我们游戏中的不同系统流畅地使用。以下代码显示了如何创建输入系统：
 
     sys InputSystem (cleanup)
         access:
             _inputContext : Input
+请注意，我们现在使用访问器作为输入上下文。此外，还增加了"(cleanup)"，使其成为一个cleanup system。
 
-Notice that we now use the accessor for the input context. Additionally "(cleanup)" has been added, to make it a clean up system. 
-
-As with the SpawnSystem, Entitas-lang has created a class called "AbstractInputSystem", where we will create an entity with a SpacebarInputComponent:
+与SpawnSystem一样，Entitas-lang创建了一个名为“AbstractInputSystem”的类，我们将使用SpacebarInputComponent创建一个实体：
 
     using UnityEngine;
     
@@ -242,12 +246,12 @@ As with the SpawnSystem, Entitas-lang has created a class called "AbstractInputS
         }
     }
 
-In this system we create a new entity each time the player presses the space bar. However, the entities will never be cleaned up! This is why "(cleanup)" was added in the .entitas file. Each frame we clean up all the input entities because they will no longer be used by any system.
+如果我们不这么做的话，在这个系统中，我们每次玩家按空格键时都会创建一个新实体，实体永远不会被清理干净！这就是.entitas文件中添加“（cleanup）”的原因。每个帧我们清理所有输入实体，因为它们将不再被任何系统使用。
 
-## ProcessSpacebarInputSystem (reactive system)
-The entity we created in the InputSystem will have the SpacebarInputComponent. When added to the entity, we want to react to it in the ProcessSpacebarInputSystem. Which, in turn, will damage all enemies in the game.
+## ProcessSpacebarInputSystem (reactive system)（空格输入系统）
+们在InputSystem中创建的实体将具有SpacebarInputComponent。当添加到实体时，我们希望在ProcessSpacebarInputSystem中对它做出反应。反过来，这会对游戏中的所有敌人造成伤害。
 
-To create a reactive system, we will to use the "trigger" keyword when defining our system. We only want to damage our enemies when the player hits the space bar. That is, when the SpacebarInputComponent is added to an entity. Therefore we use the keyword "added". We also add "filter allOf(SpacebarInput" to ensure that all the entities we get does in fact have this component on it. The following code generates the ProcessSpacebarInputSystem:
+要创建一个被动系统，我们将在定义系统时使用“trigger”关键字。我们只想在玩家击中空格键时伤害我们的敌人。也就是说，将SpacebarInputComponent添加到实体时。因此我们使用关键字“添加”。我们还添加了“过滤allOf（SpacebarInput”以确保我们获得的所有实体实际上都有这个组件。参考下面的代码：
 
     sys ProcessSpacebarInputSystem
         trigger:
@@ -256,7 +260,7 @@ To create a reactive system, we will to use the "trigger" keyword when defining 
         access:
             _gameContext : Game
 
-In C#, we want to get all enemies in the game and decrease their health based on how much damage the player can deal. The following code demonstrates this:
+在C＃中，我们希望获得游戏中的所有敌人，并根据玩家可以处理多少伤害来降低他们的健康状况。以下代码演示了这一点：
 
     using System.Collections.Generic;
     
@@ -284,7 +288,7 @@ In C#, we want to get all enemies in the game and decrease their health based on
     }
 
 ## PrintHealthSystem (reactive system)
-The PrintHealthSystem will print out the health of an entity when its health changes. The following code creates this system:
+PrintHealthSystem将在其健康状况发生变化时打印出实体的健康状况。以下代码创建此系统：
 
     sys PrintHealthSystem
         trigger:
@@ -335,7 +339,7 @@ The final code for the systems in "compAndSys.entitas" looks like this:
             filter allOf(Health)
 
 # Step 6 - GameController (running the systems)
-There is one thing missing! None of the code runs yet. To make the systems execute their code, make an empty game object in Unity called "GameController" with a script called "GameController.cs" like this:
+有一件事丢失了！这些代码都没有运行。为了使系统执行他们的代码，在Unity中创建一个名为“GameController”的空游戏对象，其脚本名为“GameController.cs”，如下所示：
 
 ![](http://imgur.com/W5S2cB7.png)
 
@@ -379,19 +383,20 @@ In GameController.cs write the following code:
         }
     }
 
-When running the game you will first see three prints in the console; one for the player and two for the enemies:
+在运行游戏时，您将首先在控制台中看到三个打印件;一个为玩家，两个为敌人：
 
 ![](http://imgur.com/jTvulvs.png)
 
+每一次你按下空格，都会对敌人造成两点的伤害
 Every time you press the space bar, it will deal 2 damage to the enemies:
 
 ![](http://imgur.com/XDos7Dl.png)
 
-# The End - Where to go from here
-That is it! This is how you use Entitas-lang to your advantage when using Entitas. As i have shown, it allows you to quickly create new components and systems for your games.
+# The End - Where to go from here（然后我该做些什么呢？）
+这就对了！这就是使用Entitas时如何使用Entitas-lang的优势。正如我所示，它允许您快速为游戏创建新的组件和系统。
 
-A lot has been done in this small example, but the game still need all the visuals! Try to look in the [Match-One example](https://github.com/sschmid/Match-One) and see if you can add game objects in Unity that represent the enemies and players in the game. 
+在这个小例子中做了很多，但游戏仍然需要所有的视觉效果！尝试查看[Match-One示例]（https://github.com/sschmid/Match-One）并查看是否可以在Unity中添加代表游戏中敌人和玩家的游戏对象。
 
-I have showed you some features of Entitas-lang. If you want to see a full game you can find the .entitas file for the Match-One example project [here](https://gist.github.com/mzaks/96281190266065bed4d707af7235bbf1) (converted by [mazrks](https://github.com/mzaks))
+我向您展示了Entitas-lang的一些功能。如果您想查看完整游戏，可以找到Match-One示例项目的.entitas文件[here](https://gist.github.com/mzaks/96281190266065bed4d707af7235bbf1) (converted by [mazrks](https://github.com/mzaks))
 
-If you know how to read language grammars you might be interested in reading the grammar, which can be found [here]( http://bomzhi.de/entitas_lang/Entitas-LangSyntaxGraph.png)
+如果你知道如何阅读语言语法，你可能会对阅读语法感兴趣，可以找到它 [here]( http://bomzhi.de/entitas_lang/Entitas-LangSyntaxGraph.png)
