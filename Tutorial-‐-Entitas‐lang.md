@@ -1,6 +1,8 @@
 # Introduction
 本教程将简要介绍如何将Entitas-lang与Entitas一起使用。在本教程中，我将使用一个小例子来创建一个简单的战斗系统，玩家可以通过按空格键来攻击游戏中的敌人。
 
+译者注：这玩意相当的奇怪，翻译起来很多地方谷歌翻译都败了，所以翻译不过去的我只能保留原文了（摊手）。
+
 ## Why use Entitas-lang?
 使用Entitas-lang的一个优点是，它允许您在Entitas中创建新组件和系统时，一遍又一遍地消除编写相​​同代码的许多冗余。这意味着您必须编写更少的代码来完成相同的工作量，并且每次添加新的组件和系统时它都会自动生成新文件。
 
@@ -36,11 +38,11 @@ Install the eclipse plugin from the update site by following this step-by-step g
 Alternatively you can download the plugin as a [zip file](http://bomzhi.de/entitas_lang/plugins.zip) if you want to add it to eclipse manually.
 
 ## Project structure（项目结构）
-在你安装玩Entitas之后。你的项目应该看起来像是这个样子：
+在你安装完Entitas之后。你的项目应该看起来像是这个样子：
 
 ![](http://imgur.com/JMMV7Kh.png)
 
-新建一个 "Sources"文件夹. 这是你创建操纵游戏实体的体统的地方，在这里创建一个叫做"compAndSys.entitas" (记住结尾一定要是.entitas，这很重要)，这个文件将会包含所有的component与系统那些Entitas-lang将会生成的。
+新建一个 "Sources"文件夹. 这是你创建操纵游戏实体的体统的地方，然后在Assets文件夹下创建一个叫做"compAndSys.entitas" (记住结尾一定要是.entitas，这很重要)(没看到格式选项就自己写一下)，这个文件将会包含所有的component与系统那些Entitas-lang将会生成的。
 
 最后项目结构看起来是这个样子的:
 
@@ -53,31 +55,31 @@ Alternatively you can download the plugin as a [zip file](http://bomzhi.de/entit
 
 执行此操作后，您可以看到Entitas-lang创建了一个名为“src-gen”的文件夹。这是放置所有生成的文件的位置。
 
-# Step 3 - Generating contexts
-In this tutorial there will only be two contexts - a game and input context. The game context will have all core logic, and the input context will be for all inputs from the user (in this case, pressing the space bar on the keyboard).
+# Step 3 - Generating contexts（生成上下文）
+在这里我们将会只使用两个上下文————一个game和一个input，game上下文将会拥有所有的游戏逻辑，input上下文将会处理所有来自user的输入。（在这个例子中，我们使用的是空格键）
 
-To generate the game and input context; write the following code in the "compAndSys.entitas" file:
+要生成game与input的上下文，只需要在 "compAndSys.entitas" 中写：
 
 `context Game(default), Input`
 
-Another tag (the default tag) has been added to the code above. As we will see in a moment when we start generating components, all new components that does not specify their context will be put in the default context.
+另一个标记（default标记）已添加到上面的代码中。正如我们编写所需要的component格式那样，所有未指定其上下文的新component（即没有注明[Input]的component）都将被置于默认上下文中。
 
-The full "compAndSys.entitas" file should look like this:
+现在我们的"compAndSys.entitas"应该是这个样子:
 
     target entitas_csharp
 
     context Game(default), Input
 
-# Step 4 - Generating components
-The game will consist of a player and enemies that the player can attack. That is, a health component, damage component, player component (flag), enemy component (flag), and a space bar input component.
+# Step 4 - Generating components（生成组件）
+游戏将由玩家和玩家可以攻击的敌人组成，这可以分为几个区间：生命值，伤害，玩家，敌人，与来自空格的输入。
 
-To generate these components we will need to introduce an alias:
+要生成这些组件，我们需要引入一个别名:
 
 `alias int : "int"`
 ___
-## Why use an alias?
+## Why use an alias?（如何使用别名（alias？））
 
-Whenever you want to use a type from C# in your components it is best practice specify a new alias. Consider the following code in Entitas-lang:
+每当您想在组件中使用C＃中的类型时，最佳做法是指定一个新别名。请看Entitas-lang中的以下代码:
 
     comp CompA
         ListOfInts : "System.Collections.Generic.List"
@@ -86,7 +88,7 @@ Whenever you want to use a type from C# in your components it is best practice s
     comp CompC
         ListOfInts : "System.Collections.Generic.List"
 
-Because Entitas-lang does not have knowledge about the types in C# you have to specify the full namespace. However, with an alias this becomes much easier. Consider the code (same as the above, but with an alias):
+因为Entitas-lang不了解C＃中的类型，所以必须指定完整的命名空间。但是，使用别名这会变得更容易. 请区分下面代码与上面的区别 (两者所希望表达的含义是一样的):
 
     alias IntList : "System.Collections.Generic.List"
 
@@ -99,7 +101,7 @@ Because Entitas-lang does not have knowledge about the types in C# you have to s
 
 ___
 
-As seen above, to generate a component; use the "comp" keyword. That is, to generate the health and damage component write the code:
+如上所示，生成组件;使用“comp”关键字。也就是说，要生成运行状况和损坏组件，请编写代码：
 
     comp Health
         Value : int
@@ -107,7 +109,7 @@ As seen above, to generate a component; use the "comp" keyword. That is, to gene
     comp Damage
         Value : int
 
-This is the power of Entitas-lang; being able to write and generate components quickly. Normally you would write the following C# code:
+这是Entitas-lang的力量;能够快速编写和生成组件。通常你会写下面的C＃代码:
 
     public class HealthComponent : IComponent{
         public int Value { get; set; }
@@ -117,9 +119,9 @@ This is the power of Entitas-lang; being able to write and generate components q
         public int Value { get; set; }
     }
 
-and then press generate in Unity. Entitas-lang does this automatically for you.
+然后在Unity中按生成。 Entitas-lang会自动为您完成此操作.
 
-To distinguish between the player entity and the enemy entities, we will create two components that will be used as flags.
+为了区分玩家实体和敌人实体，我们将创建两个将用作标志的组件.
 
     comp Player (unique)
 
