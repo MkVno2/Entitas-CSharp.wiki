@@ -399,4 +399,5 @@ Every time you press the space bar, it will deal 2 damage to the enemies:
 
 我向您展示了Entitas-lang的一些功能。如果您想查看完整游戏，可以找到Match-One示例项目的.entitas文件[here](https://gist.github.com/mzaks/96281190266065bed4d707af7235bbf1) (converted by [mazrks](https://github.com/mzaks))
 
-如果你知道如何阅读语言语法，你可能会对阅读语法感兴趣，可以找到它 [here]( http://bomzhi.de/entitas_lang/Entitas-LangSyntaxGraph.png)
+如果你知道如何阅读语言语法图（），你可能会对阅读语法感兴趣，可以找到它 
+![https://raw.githubusercontent.com/OneYoungMean/Entitas-CSharp-OYM/blob/master/Readme/Entitas-LangSyntaxGraph.png](here)
