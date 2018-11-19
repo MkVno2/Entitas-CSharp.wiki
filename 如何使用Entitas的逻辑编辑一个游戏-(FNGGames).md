@@ -39,10 +39,10 @@
 
 抽象（在当前特定的语境中） is the process of removing strong coupling between *what* you want to do and *how* you want to do it（大致意思是指，在你想做的和你需要的之间进行强解耦）。举个很简单的例子，你需要准备一个写日志的功能，日志需要提供给用户查看。
 
-**Naive approach（拿衣服的方法）**
-最拿衣服的方法，我确定大多数读者已经知道如何避免了（然而我没能避免），就是在每一个需要写日志的system中调用Debug.Log。这将立刻给代码库带来很高的耦合度，以后维护起来将是一场噩梦。
+**Naive approach（你不应该使用的方法）**
+关于这个方法，我确定大多数读者已经知道如何避免了，就是在每一个需要写日志的system中调用Debug.Log。这将立刻给代码库带来很高的耦合度，以后维护起来将是一场噩梦。
 
-**拿衣服的方法带来的问题**
+**上面的方法带来的问题**
 
 我们假设如果你想要用更合适的方法，比如将日志写入文件的方法来代替Debug.Log，会发生什么？如果是添加一个游戏中的调试控制台，并将信息记录下来呢？你将不得不浏览整个代码库，然后添加或者替换这些方法调用。这是一场真正的噩梦，即使是一个中等大小的项目。
 
@@ -317,7 +317,7 @@ public class RegisterTimeServiceSystem : IInitializeSystem
 ## View layer的抽象
 目前为止，我们看到了上图中左侧的service接口，现在来看一看右侧的View接口。工作方式很相似。就像之前说的，View层关心的是将游戏状态展现给玩家，包括动画、声音、图片、网格、渲染等等。目标同样是消除对游戏引擎或第三方库的依赖性，得到纯粹的、描述性的system代码，避免任何具体的实现。
 
-一个拿衣服的方法是用一个ViewComponent 里面引用一个GameObject。然后可能需要一个简单的标记componentAssignViewComponent 来说明我们需要一个新的GameObject作为Entity的view。要使用的话需要写一个reactive systerm作用于AssignView 和过滤器!entity.hasView 来确保只在需要的地方添加view。在这个system，甚至是component中，你可能会直接使用Unity的API。这当然不能实现我们设置的目标。
+一个naive的方法是用一个ViewComponent 里面引用一个GameObject。然后可能需要一个简单的标记componentAssignViewComponent 来说明我们需要一个新的GameObject作为Entity的view。要使用的话需要写一个reactive systerm作用于AssignView 和过滤器!entity.hasView 来确保只在需要的地方添加view。在这个system，甚至是component中，你可能会直接使用Unity的API。这当然不能实现我们设置的目标。
 
 在这里可以使用上文中提到的service形式，连同更深一层次的对view的抽象。同样，思考一下在view中需要什么数据或功能，然后为它写一个接口。这将决定system代码如何从view中get或set数据。不妨把它叫做“ViewController”——这是直接控制View对象的代码块。典型的，里面可能包含transform信息（位置/旋转/缩放），也可能有标签、层、名称、enable状态。 
 
